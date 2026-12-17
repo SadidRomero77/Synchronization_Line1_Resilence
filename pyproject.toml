@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "linea1"
+version = "0.1.0"
+description = "Línea 1 (Synchronisation): resiliencia fisiológica y mortalidad en NHANES 2011-2014"
+requires-python = ">=3.11"
+dependencies = [
+    "pandas>=2.2,<4",
+    "pyarrow>=15",
+    "pyyaml>=6",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pyreadstat>=1.2",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

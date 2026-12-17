@@ -1,0 +1,22 @@
+# Datos: nunca se versionan (son públicos y se regeneran con scripts/01_descargar_datos.py)
+data/raw/*
+data/interim/*
+data/processed/*
+!data/raw/.gitkeep
+!data/interim/.gitkeep
+!data/processed/.gitkeep
+
+# Salidas regenerables
+reports/*.csv
+reports/*.parquet
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Sistema
+.DS_Store

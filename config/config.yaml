@@ -1,0 +1,46 @@
+# Configuración del paso 1: descarga y revisión inicial de NHANES 2011-2014.
+# Todas las rutas son relativas a la raíz del repositorio.
+
+rutas:
+  raw: data/raw
+  interim: data/interim
+  processed: data/processed
+  reportes: reports
+
+# Archivos oficiales del CDC/NCHS. URLs verificadas en las páginas de datos de NHANES
+# y en el directorio FTP de mortalidad vinculada (diciembre de 2026).
+fuentes:
+  nhanes:
+    G:  # ciclo 2011-2012
+      DEMO_G: https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2011/DataFiles/DEMO_G.xpt
+      PAXHD_G: https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2011/DataFiles/PAXHD_G.xpt
+      PAXDAY_G: https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2011/DataFiles/PAXDAY_G.xpt
+      PAXHR_G: https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2011/DataFiles/PAXHR_G.xpt
+    H:  # ciclo 2013-2014
+      DEMO_H: https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2013/DataFiles/DEMO_H.xpt
+      PAXHD_H: https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2013/DataFiles/PAXHD_H.xpt
+      PAXDAY_H: https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2013/DataFiles/PAXDAY_H.xpt
+      PAXHR_H: https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2013/DataFiles/PAXHR_H.xpt
+  # Archivos minuto a minuto (7,6 GB y 8,7 GB). Solo se descargan con --minuto.
+  nhanes_minuto:
+    G:
+      PAXMIN_G: https://ftp.cdc.gov/pub/NHANES/LargeDataFiles/PAXMIN_G.xpt
+    H:
+      PAXMIN_H: https://ftp.cdc.gov/pub/NHANES/LargeDataFiles/PAXMIN_H.xpt
+  mortalidad:
+    G: https://ftp.cdc.gov/pub/Health_Statistics/NCHS/datalinkage/linked_mortality/NHANES_2011_2012_MORT_2019_PUBLIC.dat
+    H: https://ftp.cdc.gov/pub/Health_Statistics/NCHS/datalinkage/linked_mortality/NHANES_2013_2014_MORT_2019_PUBLIC.dat
+
+# Criterios de la cohorte analítica. Los valores por defecto son un supuesto inicial;
+# se ajustan para replicar el pipeline del grupo (objetivo: n = 3653, muertes = 416).
+cohorte:
+  edad_min: 50
+  edad_max: 80            # RIDAGEYR viene truncada en 80 ("80 o más")
+  regla_dia_valido: vigilia_600   # opciones: vigilia_600 | uso_1368
+  min_dias_validos: 4
+  solo_dias_completos: false      # true exige PAXTMD = 1440 (excluye día 1 y último día)
+
+# Referencia de la propuesta, para comparar en el reporte.
+objetivo_referencia:
+  n: 3653
+  muertes: 416
