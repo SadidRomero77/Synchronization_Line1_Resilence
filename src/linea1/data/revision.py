@@ -203,8 +203,9 @@ def a_markdown(df: pd.DataFrame) -> str:
     """Tabla Markdown sin dependencias adicionales."""
     cols = [str(c) for c in df.columns]
     lineas = ["| " + " | ".join(cols) + " |", "|" + "|".join("---" for _ in cols) + "|"]
-    for _, fila in df.iterrows():
-        lineas.append("| " + " | ".join("" if pd.isna(v) else str(v) for v in fila.values) + " |")
+    # itertuples conserva el tipo de cada columna (iterrows convierte los enteros en decimales).
+    for fila in df.itertuples(index=False):
+        lineas.append("| " + " | ".join("" if pd.isna(v) else str(v) for v in fila) + " |")
     return "\n".join(lineas)
 
 

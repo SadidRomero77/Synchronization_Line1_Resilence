@@ -8,6 +8,7 @@ data/processed/*
 
 # Salidas regenerables
 reports/*.csv
+reports/exploratorio/*.csv
 reports/*.parquet
 
 # Python

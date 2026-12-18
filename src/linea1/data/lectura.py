@@ -24,16 +24,29 @@ COLUMNAS_MORTALIDAD = {
 }
 
 
+def limpiar_ceros_sas(df: pd.DataFrame) -> pd.DataFrame:
+    """Convierte en 0 los valores de magnitud ~5.4e-79.
+
+    Al leer XPT de NHANES, pandas puede devolver 5.397605e-79 donde el archivo guarda 0.
+    """
+    for col in df.select_dtypes(include="number").columns:
+        diminutos = df[col].abs().lt(1e-70) & df[col].ne(0)
+        if diminutos.any():
+            df.loc[diminutos, col] = 0.0
+    return df
+
+
 def leer_xpt(ruta_xpt: Path, dir_interim: Path) -> pd.DataFrame:
     """Lee un XPT (SAS transport) y lo cachea en Parquet. SEQN queda como entero."""
     dir_interim.mkdir(parents=True, exist_ok=True)
     ruta_parquet = dir_interim / f"{ruta_xpt.stem}.parquet"
     if ruta_parquet.exists() and ruta_parquet.stat().st_mtime >= ruta_xpt.stat().st_mtime:
-        return pd.read_parquet(ruta_parquet)
+        return limpiar_ceros_sas(pd.read_parquet(ruta_parquet))
 
     df = pd.read_sas(ruta_xpt, format="xport", encoding="latin-1")
     if "SEQN" in df.columns:
         df["SEQN"] = df["SEQN"].astype("int64")
+    df = limpiar_ceros_sas(df)
     df.to_parquet(ruta_parquet, index=False)
     return df
 

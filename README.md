@@ -15,7 +15,7 @@ linea1-resiliencia/
 │   └── processed/            cohorte analítica y variables derivadas
 ├── src/linea1/               paquete con la lógica reutilizable
 │   ├── config.py
-│   └── data/                 descarga, lectura y revisión de datos (paso 1)
+│   └── data/                 descarga, lectura, revisión (paso 1), diccionario y exploratorio (paso 2)
 ├── scripts/                  puntos de entrada numerados en orden de ejecución
 ├── tests/                    pruebas con datos sintéticos (no descargan nada)
 ├── reports/                  salidas de la revisión (el .md se versiona; los .csv se regeneran)
@@ -54,6 +54,28 @@ python scripts/02_revision_inicial.py         # genera reports/revision_inicial.
 `01_descargar_datos.py --minuto` agrega los archivos minuto a minuto (PAXMIN_G 7,6 GB y PAXMIN_H 8,7 GB). No hacen falta para el paso 1.
 
 La revisión reporta el inventario de archivos, el cruce de DEMO con mortalidad, el embudo de inclusión, el seguimiento, los faltantes y una tabla de sensibilidad que muestra qué combinación de criterios de día válido se acerca a la cohorte de referencia (n = 3653, muertes = 416).
+
+## Paso 2: análisis exploratorio
+
+```bash
+python scripts/03_analisis_exploratorio.py                 # usa los mismos archivos del paso 1
+python scripts/03_analisis_exploratorio.py --minuto        # agrega un perfil parcial de PAXMIN (si está descargado)
+```
+
+Genera `reports/exploratorio/exploratorio.md` con sus figuras en `reports/exploratorio/figuras/` y tablas en `.csv`:
+
+- Columnas de cada archivo frente al diccionario, y valores o códigos fuera del dominio documentado.
+- Uso del acelerómetro según el día de registro (vigilia, sueño, no uso, días válidos, banderas de calidad).
+- Características de la cohorte por estado vital.
+- Horas disponibles por persona y racha más larga de horas completas (insumo para estimar τ).
+- Perfil de MIMS por hora de reloj, derivada de `PAXMSTD + (PAXSSNHP - PAXSSNDP) / 80`.
+- Mortalidad: causas, tasas crudas por 1000 personas-año y Kaplan-Meier crudo por tercil de actividad y por edad.
+
+El diccionario de variables está en `docs/diccionario_variables.md`. Se regenera desde el código con:
+
+```bash
+python -m linea1.data.diccionario > docs/diccionario_variables.md
+```
 
 ## Pruebas
 

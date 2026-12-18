@@ -9,7 +9,9 @@ description = "Línea 1 (Synchronisation): resiliencia fisiológica y mortalidad
 requires-python = ">=3.11"
 dependencies = [
     "pandas>=2.2,<4",
+    "numpy>=1.26",
     "pyarrow>=15",
+    "matplotlib>=3.8",
     "pyyaml>=6",
 ]
 
