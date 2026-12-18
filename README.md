@@ -19,7 +19,11 @@ linea1-resiliencia/
 ├── scripts/                  puntos de entrada numerados en orden de ejecución
 ├── tests/                    pruebas con datos sintéticos (no descargan nada)
 ├── reports/                  salidas de la revisión (el .md se versiona; los .csv se regeneran)
-└── docs/                     preregistro y decisiones metodológicas
+├── docs/                     diccionario de variables, preregistro y decisiones (docs/decisiones/ADR-*.md)
+├── specs/                    constitución, intención, requisitos EARS, diseño y specs por unidad
+├── aidlc/                    proceso AI-DLC, estado del ciclo y auditoría de aprobaciones
+├── .claude/                  skills, subagentes y permisos para Claude Code
+└── CLAUDE.md                 instrucciones que Claude Code lee al iniciar cada sesión
 ```
 
 Módulos previstos para los pasos siguientes (se crean cuando se llegue a ellos):
@@ -31,6 +35,17 @@ Módulos previstos para los pasos siguientes (se crean cuando se llegue a ellos)
 | `src/linea1/evaluation/` | C-index, AUC dependiente del tiempo, calibración, SHAP |
 
 Regla de la escalera: un modelo de ML se conserva solo si supera al modelo base en C-index, AUC dependiente del tiempo y calibración.
+
+## Trabajo con Claude Code
+
+El proyecto sigue un ciclo AI-DLC guiado por specs. Para retomar en una sesión nueva:
+
+1. Abre Claude Code en la raíz del repositorio; lee `CLAUDE.md` por su cuenta.
+2. Escribe `/aidlc-flujo` para ver fase, unidad, gate pendiente y siguiente paso.
+3. Para construir, `/implementar-bolt U05 2` (unidad y número de bolt). Solo funciona sobre unidades
+   aprobadas.
+
+Detalle del proceso en `aidlc/proceso.md`; estado actual en `aidlc/estado.md`.
 
 ## Instalación
 

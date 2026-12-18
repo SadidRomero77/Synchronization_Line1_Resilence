@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pytest:*)",
+      "Bash(python -m pytest:*)",
+      "Bash(python -m linea1.data.diccionario:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)"
+    ],
+    "ask": [
+      "Bash(git commit:*)",
+      "Bash(git push:*)",
+      "Bash(pip install:*)",
+      "Bash(python scripts/01_descargar_datos.py:*)"
+    ],
+    "deny": [
+      "Bash(git push --force:*)",
+      "Bash(git add data/:*)",
+      "Read(./.env)",
+      "Read(./.env.*)"
+    ]
+  }
+}
