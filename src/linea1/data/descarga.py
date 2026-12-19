@@ -81,9 +81,10 @@ def lista_de_archivos(cfg: dict, incluir_minuto: bool) -> list[tuple[str, str]]:
     for _ciclo, tablas in cfg["fuentes"]["nhanes"].items():
         for nombre, url in tablas.items():
             archivos.append((f"{nombre}.xpt", url))
-    for _ciclo, tablas in cfg["fuentes"].get("nhanes_covariables", {}).items():
-        for nombre, url in tablas.items():
-            archivos.append((f"{nombre}.xpt", url))
+    for seccion in ("nhanes_covariables", "nhanes_laboratorio"):
+        for _ciclo, tablas in cfg["fuentes"].get(seccion, {}).items():
+            for nombre, url in tablas.items():
+                archivos.append((f"{nombre}.xpt", url))
     for _ciclo, url in cfg["fuentes"]["mortalidad"].items():
         archivos.append((url.rsplit("/", 1)[-1], url))
     if incluir_minuto:

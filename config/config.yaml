@@ -39,6 +39,20 @@ fuentes:
       ALQ_H: https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2013/DataFiles/ALQ_H.xpt
       PFQ_H: https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2013/DataFiles/PFQ_H.xpt
       HUQ_H: https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2013/DataFiles/HUQ_H.xpt
+  # Laboratorio y examen para PhenoAge sin PCR y KDM (U06; ADR-0009).
+  nhanes_laboratorio:
+    G:
+      BIOPRO_G: https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2011/DataFiles/BIOPRO_G.xpt
+      CBC_G: https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2011/DataFiles/CBC_G.xpt
+      GHB_G: https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2011/DataFiles/GHB_G.xpt
+      BPX_G: https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2011/DataFiles/BPX_G.xpt
+      TCHOL_G: https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2011/DataFiles/TCHOL_G.xpt
+    H:
+      BIOPRO_H: https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2013/DataFiles/BIOPRO_H.xpt
+      CBC_H: https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2013/DataFiles/CBC_H.xpt
+      GHB_H: https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2013/DataFiles/GHB_H.xpt
+      BPX_H: https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2013/DataFiles/BPX_H.xpt
+      TCHOL_H: https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2013/DataFiles/TCHOL_H.xpt
   # Archivos minuto a minuto (7,6 GB y 8,7 GB). Solo se descargan con --minuto.
   nhanes_minuto:
     G:
@@ -64,3 +78,23 @@ cohorte:
 objetivo_referencia:
   n: 3653
   muertes: 416
+
+# Esquema de validación (ADR-0008, cierra DA-07). Igual para todos los modelos.
+validacion:
+  semilla: 20261219
+  pliegues: 10              # estratificados por EVENTO
+  repeticiones: 100         # particiones distintas; se reporta media e intervalo 2,5-97,5 %
+  ponderar_diseno: true     # pesos WTMEC2YR / 2 en el ajuste y en la concordancia, como la referencia
+  horizontes_meses: [36, 60]  # AUC dependiente del tiempo y calibración a 3 y 5 años
+
+# Características de actividad (U03; ADR-0006).
+actividad:
+  horas_m10: 10
+  horas_l5: 5
+
+# Resiliencia τ por AR(1) (U05; ADR-0010, cierra DA-03 y DA-04).
+resiliencia:
+  ventana_inicio_min: 480     # 08:00
+  ventana_fin_min: 1200       # 20:00 (excluido)
+  suavizado_min: 61           # ancho de la media móvil del ritmo circadiano de la persona
+  min_pares: 1000             # pares de minutos consecutivos observados para estimar φ

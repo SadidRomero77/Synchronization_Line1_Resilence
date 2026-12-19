@@ -33,7 +33,7 @@ Demografía (DEMO_G, DEMO_H). Una fila por participante de la encuesta.
 | WTMEC2YR | Peso muestral del examen MEC, 2 años | continua |  | ≥ 0; 0 = No examinado | Peso de 4 años = WTMEC2YR / 2 |
 | SDMVPSU | Unidad primaria de muestreo enmascarada (varianza) | categórica |  | 1 = PSU 1; 2 = PSU 2; 3 = PSU 3 (solo algunos estratos de 2011-2012) | Diseño muestral |
 | SDMVSTRA | Estrato enmascarado (varianza) | continua |  | 90 a 118 | Diseño muestral; 90-103 en 2011-2012 y 104-118 en 2013-2014 |
-| RIDRETH1 | Raza y origen hispano (5 categorías) | categórica |  | 1 = Mexicano-americano; 2 = Otro hispano; 3 = Blanco no hispano; 4 = Negro no hispano; 5 = Otra | Covariable RAZA de la referencia |
+| RIDRETH1 | Raza y origen hispano (5 categorías) | categórica |  | 1 = Mexicano-americano; 2 = Otro hispano; 3 = Blanco no hispano; 4 = Negro no hispano; 5 = Otra | No se usa: la referencia distingue asiáticos (RIDRETH3) |
 
 ## PAXHD
 
@@ -152,6 +152,7 @@ Cuestionarios y examen para las covariables de la referencia (BMX, DIQ, MCQ, SMQ
 | ALQ120Q | Frecuencia de consumo en los últimos 12 meses (ALQ) | continua |  | 0 a 365; 777 = Se negó; 999 = No sabe | ALCOHOL |
 | ALQ120U | Unidad de ALQ120Q (ALQ) | categórica |  | 1 = Semana; 2 = Mes; 3 = Año | ALCOHOL |
 | ALQ130 | Tragos promedio por día de consumo (ALQ) | continua |  | 1 a 25; 777 = Se negó; 999 = No sabe | ALCOHOL: moderado ≤ 14 (h) o ≤ 7 (m) por semana |
-| PFQ061B | Dificultad para caminar un cuarto de milla (PFQ) | categórica |  | 1 = Ninguna; 2 = Alguna; 3 = Mucha; 4 = No puede; 5 = No lo hace; 7 = Se negó; 9 = No sabe | PROBLEMA_MOVILIDAD si 2-4; salto del cuestionario = sin problema |
-| PFQ061C | Dificultad para subir 10 escalones (PFQ) | categórica |  | 1 = Ninguna; 2 = Alguna; 3 = Mucha; 4 = No puede; 5 = No lo hace; 7 = Se negó; 9 = No sabe | PROBLEMA_MOVILIDAD si 2-4 |
+| PFQ054 | Necesita equipo especial para caminar (PFQ) | categórica |  | 1 = Sí; 2 = No; 7 = Se negó; 9 = No sabe | PROBLEMA_MOVILIDAD si 1 |
+| PFQ061B | Dificultad para caminar un cuarto de milla (PFQ) | categórica |  | 1 = Ninguna; 2 = Alguna; 3 = Mucha; 4 = No puede; 5 = No lo hace; 7 = Se negó; 9 = No sabe | PROBLEMA_MOVILIDAD si 2-5; salto del cuestionario = sin problema |
+| PFQ061C | Dificultad para subir 10 escalones (PFQ) | categórica |  | 1 = Ninguna; 2 = Alguna; 3 = Mucha; 4 = No puede; 5 = No lo hace; 7 = Se negó; 9 = No sabe | PROBLEMA_MOVILIDAD si 2-5 |
 | HUQ010 | Salud general autorreportada (HUQ) | categórica |  | 1 = Excelente; 2 = Muy buena; 3 = Buena; 4 = Regular; 5 = Mala; 7 = Se negó; 9 = No sabe | SALUD_GENERAL; 7/9 excluye |

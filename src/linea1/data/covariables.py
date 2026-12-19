@@ -16,9 +16,13 @@ Códigos de NHANES usados (documentación de cada archivo, ciclos G y H):
   ALQ101    al menos 12 tragos en un año; ALQ110 al menos 12 tragos en la vida;
   ALQ120Q/U frecuencia de consumo en los últimos 12 meses y su unidad (1 semana, 2 mes, 3 año);
   ALQ130    tragos promedio por día de consumo
+  PFQ054    necesita equipo especial para caminar: 1 sí, 2 no; 7 y 9 faltante
   PFQ061B   dificultad para caminar un cuarto de milla; PFQ061C para subir 10 escalones:
-            1 ninguna, 2 alguna, 3 mucha, 4 no puede, 5 no lo hace; 7 y 9 faltante. Las personas
-            que el cuestionario no interroga (salto por edad y sin limitaciones) no tienen problema.
+            1 ninguna, 2 alguna, 3 mucha, 4 no puede, 5 no lo hace; 7 y 9 faltante.
+            Problema de movilidad (referencia): PFQ054 = 1, o PFQ061B o PFQ061C en 2-5 («no lo hace»
+            cuenta como dificultad, como en rnhanesdata). Quien el cuestionario no interroga (salto
+            por edad y sin limitaciones) no tiene problema. Verificación: prevalencia ponderada 23,8 %,
+            igual a la tabla 1 de la referencia (870 de 3653).
   HUQ010    salud general: 1 excelente a 5 mala; 7 y 9 faltante
 """
 
@@ -38,7 +42,7 @@ COLUMNAS_FUENTE = {
     "MCQ": ["MCQ160B", "MCQ160C", "MCQ160E", "MCQ160F", "MCQ220"],
     "SMQ": ["SMQ020", "SMQ040"],
     "ALQ": ["ALQ101", "ALQ110", "ALQ120Q", "ALQ120U", "ALQ130"],
-    "PFQ": ["PFQ061B", "PFQ061C"],
+    "PFQ": ["PFQ054", "PFQ061B", "PFQ061C"],
     "HUQ": ["HUQ010"],
 }
 NO_SABE = (7, 9)                 # códigos de «se negó» y «no sabe» en preguntas categóricas
@@ -72,8 +76,8 @@ def derivar_covariables(base: pd.DataFrame) -> pd.DataFrame:
     out = pd.DataFrame({"SEQN": b["SEQN"].astype("int64")})
     out["EDAD"] = b["RIDAGEYR"].astype(float)
     out["MUJER"] = (b["RIAGENDR"] == 2).astype(float)
-    out["RAZA"] = b["RIDRETH1"].map({1: "Mexicano-americano", 2: "Otro hispano", 3: "Blanco no hispano",
-                                      4: "Negro no hispano", 5: "Otra"})
+    out["RAZA"] = b["RIDRETH3"].map({1: "Mexicano-americano", 2: "Otro hispano", 3: "Blanco no hispano",
+                                      4: "Negro no hispano", 6: "Asiático no hispano", 7: "Otra"})
     educ = _limpio(b["DMDEDUC2"])
     out["EDUCACION"] = educ.map({1: "Menos que secundaria", 2: "Menos que secundaria",
                                  3: "Secundaria", 4: "Más que secundaria", 5: "Más que secundaria"})
@@ -98,9 +102,9 @@ def derivar_covariables(base: pd.DataFrame) -> pd.DataFrame:
     salud = _limpio(b["HUQ010"])
     out["SALUD_GENERAL"] = salud.map({1: "Excelente", 2: "Muy buena", 3: "Buena", 4: "Regular", 5: "Mala"})
 
-    caminar, escalones = b["PFQ061B"], b["PFQ061C"]
-    con_dificultad = caminar.isin([2, 3, 4]) | escalones.isin([2, 3, 4])
-    no_sabe = caminar.isin(NO_SABE) | escalones.isin(NO_SABE)
+    equipo, caminar, escalones = b["PFQ054"], b["PFQ061B"], b["PFQ061C"]
+    con_dificultad = (equipo == 1) | caminar.isin([2, 3, 4, 5]) | escalones.isin([2, 3, 4, 5])
+    no_sabe = equipo.isin(NO_SABE) | caminar.isin(NO_SABE) | escalones.isin(NO_SABE)
     movilidad = con_dificultad.astype(float)
     movilidad[no_sabe & ~con_dificultad] = np.nan
     out["PROBLEMA_MOVILIDAD"] = movilidad
@@ -110,7 +114,12 @@ def derivar_covariables(base: pd.DataFrame) -> pd.DataFrame:
 
 
 def categoria_alcohol(b: pd.DataFrame) -> pd.Series:
-    """No bebedor, moderado, excesivo o faltante (la referencia conserva la categoría faltante)."""
+    """Nunca, exbebedor, moderado, excesivo o faltante (categorías de la referencia).
+
+    Nunca: menos de 12 tragos en la vida (ALQ110 = 2, o ALQ101 = 2 y ALQ110 = 2). Exbebedor: alguna
+    vez 12 o más tragos, pero 0 en los últimos 12 meses (ALQ120Q = 0). Moderado o excesivo según
+    tragos por semana en los últimos 12 meses (≤ 7 mujeres, ≤ 14 hombres). Lo demás, faltante.
+    """
     a101, a110 = _limpio(b["ALQ101"]), _limpio(b["ALQ110"])
     frecuencia, unidad = _limpio(b["ALQ120Q"], NO_SABE_CANTIDAD), _limpio(b["ALQ120U"])
     tragos = _limpio(b["ALQ130"], NO_SABE_CANTIDAD)
@@ -120,8 +129,9 @@ def categoria_alcohol(b: pd.DataFrame) -> pd.Series:
     limite = b["RIAGENDR"].map(LIMITE_MODERADO)
 
     cat = pd.Series("Faltante", index=b.index, dtype=object)
-    no_bebedor = ((a101 == 2) & (a110 == 2)) | (frecuencia == 0)
-    cat[no_bebedor] = "No bebedor"
+    alguna_vez = (a101 == 1) | (a110 == 1)
+    cat[(a110 == 2) & ~(a101 == 1)] = "Nunca"
+    cat[alguna_vez & (frecuencia == 0)] = "Exbebedor"
     conocido = por_semana.notna() & (frecuencia > 0) & tragos.notna()
     cat[conocido & (por_semana <= limite)] = "Moderado"
     cat[conocido & (por_semana > limite)] = "Excesivo"

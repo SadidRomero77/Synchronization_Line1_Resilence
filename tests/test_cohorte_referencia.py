@@ -31,11 +31,11 @@ def test_regla_uso_con_desconocido():
 def base_cruda(**cols) -> pd.DataFrame:
     n = len(next(iter(cols.values())))
     defecto = {"SEQN": np.arange(1, n + 1, dtype=float), "RIDAGEYR": [60.0] * n, "RIAGENDR": [1.0] * n,
-               "RIDRETH1": [3.0] * n, "DMDEDUC2": [4.0] * n, "BMXBMI": [27.0] * n, "DIQ010": [2.0] * n,
+               "RIDRETH3": [3.0] * n, "DMDEDUC2": [4.0] * n, "BMXBMI": [27.0] * n, "DIQ010": [2.0] * n,
                "MCQ160B": [2.0] * n, "MCQ160C": [2.0] * n, "MCQ160E": [2.0] * n, "MCQ160F": [2.0] * n,
                "MCQ220": [2.0] * n, "SMQ020": [2.0] * n, "SMQ040": [np.nan] * n, "ALQ101": [2.0] * n,
                "ALQ110": [2.0] * n, "ALQ120Q": [np.nan] * n, "ALQ120U": [np.nan] * n, "ALQ130": [np.nan] * n,
-               "PFQ061B": [np.nan] * n, "PFQ061C": [np.nan] * n, "HUQ010": [3.0] * n}
+               "PFQ054": [2.0] * n, "PFQ061B": [np.nan] * n, "PFQ061C": [np.nan] * n, "HUQ010": [3.0] * n}
     defecto.update(cols)
     return pd.DataFrame(defecto)
 
@@ -50,25 +50,26 @@ def test_covariables_faltantes():
     c = derivar_covariables(b)
     assert c["COVARIABLES_COMPLETAS"].tolist() == [True, False, False, False, False, True]
     assert c.loc[5, "ALCOHOL"] == "Faltante"
-    assert c.loc[0, "ALCOHOL"] == "No bebedor"
+    assert c.loc[0, "ALCOHOL"] == "Nunca"
 
 
 def test_movilidad_y_tabaco():
-    """REQ-COH-006: movilidad por PFQ061B/C 2-4; salto del cuestionario = sin problema."""
+    """REQ-COH-006: movilidad = PFQ054 = 1 o PFQ061B/C en 2-5; salto del cuestionario = sin problema."""
     b = base_cruda(PFQ061B=[1.0, 2.0, np.nan, 5.0, 1.0], PFQ061C=[1.0, 1.0, np.nan, 1.0, 4.0],
+                   PFQ054=[2.0, 2.0, 1.0, 2.0, 2.0],
                    SMQ020=[2.0, 1.0, 1.0, 1.0, 1.0], SMQ040=[np.nan, 1.0, 2.0, 3.0, 9.0])
     c = derivar_covariables(b)
-    assert c["PROBLEMA_MOVILIDAD"].tolist() == [0.0, 1.0, 0.0, 0.0, 1.0]
+    assert c["PROBLEMA_MOVILIDAD"].tolist() == [0.0, 1.0, 1.0, 1.0, 1.0]
     assert c["TABAQUISMO"].tolist()[:4] == ["Nunca", "Actual", "Actual", "Exfumador"]
     assert pd.isna(c.loc[4, "TABAQUISMO"]) and not c.loc[4, "COVARIABLES_COMPLETAS"]
 
 
 def test_alcohol_por_semana():
-    """Moderado <= 14 tragos/semana en hombres y <= 7 en mujeres."""
+    """Moderado <= 14 tragos/semana en hombres y <= 7 en mujeres; 0 en 12 meses = exbebedor."""
     b = base_cruda(RIAGENDR=[1.0, 2.0, 2.0, 1.0], ALQ101=[1.0] * 4, ALQ110=[np.nan] * 4,
                    ALQ120Q=[2.0, 2.0, 4.0, 0.0], ALQ120U=[1.0, 1.0, 1.0, np.nan], ALQ130=[7.0, 3.0, 2.0, np.nan])
     # 14, 6, 8 y 0 tragos por semana.
-    assert derivar_covariables(b)["ALCOHOL"].tolist() == ["Moderado", "Moderado", "Excesivo", "No bebedor"]
+    assert derivar_covariables(b)["ALCOHOL"].tolist() == ["Moderado", "Moderado", "Excesivo", "Exbebedor"]
 
 
 def test_censura_accidentes():

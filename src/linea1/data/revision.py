@@ -101,7 +101,11 @@ def construir_cohorte(t: dict[str, pd.DataFrame], coh: dict) -> tuple[pd.DataFra
     etiqueta += ", solo días completos)" if coh["solo_dias_completos"] else ")"
     pasos.append((etiqueta, d))
 
-    d = d.merge(mort.drop(columns="CICLO"), on="SEQN", how="left")
+    # DIABETES e HYPERTEN del archivo de mortalidad son causas múltiples de muerte; se renombran para no
+    # confundirlas con las covariables clínicas del mismo nombre.
+    mort_ren = mort.drop(columns="CICLO").rename(columns={"DIABETES": "DIABETES_CAUSA_MUERTE",
+                                                          "HYPERTEN": "HYPERTEN_CAUSA_MUERTE"})
+    d = d.merge(mort_ren, on="SEQN", how="left")
     d = d[d["ELIGSTAT"] == 1]
     pasos.append(("Elegibles para la vinculación de mortalidad (ELIGSTAT = 1)", d))
     d = d[d["PERMTH_EXM"].notna() & d["MORTSTAT"].notna()]
