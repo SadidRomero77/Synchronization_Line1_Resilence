@@ -13,7 +13,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import pyreadstat
 
 from linea1.data.exploratorio import horas_con_reloj
 from linea1.data.revision import marcar_dias_validos
@@ -120,8 +119,13 @@ def perfiles_desde_paxmin(rutas: list[Path], dias_validos: pd.DataFrame,
     columnas = ["SEQN", "PAXDAYM", "PAXSSNMP", "PAXMTSM", "PAXQFM", "PAXPREDM"]
 
     for ruta in rutas:
-        for bloque, _meta in pyreadstat.read_file_in_chunks(pyreadstat.read_xport, str(ruta), chunksize=tam_bloque,
-                                                            usecols=columnas):
+        # pandas lee el XPT de forma secuencial. pyreadstat.read_file_in_chunks vuelve a recorrer el
+        # archivo desde el inicio en cada bloque (costo cuadrático: horas con PAXMIN).
+        lector = pd.read_sas(ruta, format="xport", chunksize=tam_bloque, encoding="latin-1")
+        for i, bloque in enumerate(lector):
+            if i % 10 == 0:
+                print(f"    {ruta.name}: {i * tam_bloque / 1e6:,.0f} de {lector.nobs / 1e6:,.0f} millones de filas",
+                      flush=True)
             b = bloque[columnas]
             b = b[b["SEQN"].astype("int64").isin(personas)]
             if b.empty:
@@ -134,7 +138,8 @@ def perfiles_desde_paxmin(rutas: list[Path], dias_validos: pd.DataFrame,
             segundos = b["INICIO_S"] + (b["PAXSSNMP"] - b["PAXSSNDP"]) / 80
             minuto = (np.floor((segundos + 30) / 60) % 1440).astype(int).to_numpy()
             mims = b["PAXMTSM"].astype(float).to_numpy()
-            malo = ((mims < 0) | (pd.to_numeric(b["PAXQFM"]).fillna(0).to_numpy() > 0)
+            # Los ceros de SAS llegan como ~5,4e-79 (REQ-DAT-006): una bandera cuenta solo si PAXQFM >= 1.
+            malo = ((mims < 0) | (pd.to_numeric(b["PAXQFM"]).fillna(0).to_numpy() >= 1)
                     | (pd.to_numeric(b["PAXPREDM"]).to_numpy() == 3))
             mims[malo] = np.nan
             filas = b["FILA"].to_numpy()

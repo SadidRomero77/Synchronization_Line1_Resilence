@@ -30,3 +30,10 @@
 La definición se fija antes de calcular τ con datos reales y antes del preregistro (ADR-0011). Las
 distribuciones de τ (sin desenlace) se revisan solo para detectar fallas técnicas: proporción no
 estimable y valores imposibles. Si hubiera que cambiar algo, se documenta aquí antes del preregistro.
+
+## Revisión técnica con datos reales, sin desenlace (2026-12-19)
+
+`reports/caracteristicas/caracteristicas.md`: τ estimable en 3653 de 3653 personas (ningún φ fuera de
+(0, 1), mínimo de pares 2085); mediana de φ 0,73 y de τ 3,2 min (p1-p99: 1,8-6,8). Spearman de log τ
+con M10 0,14, con la edad 0,04, con PhenoAge sin PCR 0,04 y con el porcentaje imputado 0,03. No hay
+falla técnica: la definición se mantiene sin cambios para el preregistro.

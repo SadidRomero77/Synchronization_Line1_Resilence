@@ -10,6 +10,7 @@ Este script no lee MORTSTAT ni EVENTO (constitución C3.1; specs/unidades/U05).
 from __future__ import annotations
 
 import argparse
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -90,6 +91,7 @@ def reporte(d: pd.DataFrame, cfg: dict) -> str:
 
 
 def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")  # la consola de Windows usa cp1252 y no imprime τ ni Δ
     parser = argparse.ArgumentParser(description="U05 y U06: características sin desenlace.")
     parser.add_argument("--config", default=None)
     args = parser.parse_args()

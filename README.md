@@ -92,6 +92,19 @@ El diccionario de variables está en `docs/diccionario_variables.md`. Se regener
 python -m linea1.data.diccionario > docs/diccionario_variables.md
 ```
 
+## Pasos 3 a 5: reproducción de M10, características y análisis preregistrado
+
+```bash
+python scripts/01_descargar_datos.py --minuto   # PAXMIN (16 GB); necesario para M10 por minuto y τ
+python scripts/04_reproduccion_m10.py           # U03 con PAXHR: C de M10 frente a 0,697
+python scripts/04_reproduccion_m10.py --minuto  # U03 con PAXMIN (resolución de la referencia)
+python scripts/05_caracteristicas.py            # τ, PhenoAge sin PCR y KDM, sin desenlace
+python scripts/06_analisis_principal.py         # escalera M0-M5, H1, controles y sensibilidades
+```
+
+Referencia del C = 0,697: Leroux et al., MSSE 2024 (ADR-0006). La cohorte (n = 3653, 416 eventos) se
+reproduce exactamente (ADR-0005). El análisis principal sigue `docs/preregistro.md` (ADR-0011).
+
 ## Pruebas
 
 ```bash

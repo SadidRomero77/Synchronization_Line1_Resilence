@@ -19,3 +19,6 @@ las correcciones se escriben como una línea nueva que cita la anterior.
 | 2026-12-19 | U02 validada con datos reales (G4); corregidos falsos positivos de dominio (códigos guardados como texto, SDMVPSU = 3); ADR-0004 aceptada | Claude (delegación ADR-0007) | `reports/exploratorio/exploratorio.md`, figura 4 |
 | 2026-12-19 | Primer hito (C3.6): C de M10 con PAXHR = 0,696 (0,688-0,702) frente a 0,697; 11 predictores a ≤ 0,008 de la tabla 2 de la referencia | Claude (delegación ADR-0007) | `reports/modelos/reproduccion_m10_hora.md` |
 | 2026-12-19 | Cerradas DA-03 a DA-10 (ADR-0008 a ADR-0011); U03-U08 construidas con pruebas sintéticas (32 pruebas) | Claude (delegación ADR-0007) | `docs/decisiones/`, `tests/` |
+| 2026-12-19 | Corregida la lectura de PAXMIN (bytes y ceros de SAS; lector secuencial). U03 por minuto: C de M10 = 0,696 | Claude (delegación ADR-0007) | `tests/test_evaluacion_actividad.py::test_perfiles_desde_paxmin_xpt` |
+| 2026-12-19 | Revisión técnica de τ sin desenlace: estimable en 100 %; definición sin cambios | Claude (delegación ADR-0007) | `reports/caracteristicas/caracteristicas.md`, ADR-0010 |
+| 2026-12-19 | G5: preregistro v1 aprobado y depositado como etiqueta `preregistro-v1` antes de ejecutar el script 06 | Claude (delegación ADR-0007) | `docs/preregistro.md`, ADR-0011 |

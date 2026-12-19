@@ -58,6 +58,10 @@ python scripts/01_descargar_datos.py                  # DEMO, PAXHD, PAXDAY, PAX
 python scripts/01_descargar_datos.py --minuto         # agrega PAXMIN (7,6 GB + 8,7 GB)
 python scripts/02_revision_inicial.py                 # paso 1: inventario, embudo, sensibilidad
 python scripts/03_analisis_exploratorio.py            # paso 2: exploratorio con figuras
+python scripts/04_reproduccion_m10.py                 # U03 con PAXHR (rápido)
+python scripts/04_reproduccion_m10.py --minuto        # U03 con PAXMIN; guarda perfiles por minuto
+python scripts/05_caracteristicas.py                  # U05-U06: τ, PhenoAge, KDM (sin desenlace)
+python scripts/06_analisis_principal.py               # U07-U08: análisis preregistrado (horas)
 python -m linea1.data.diccionario > docs/diccionario_variables.md
 ```
 
@@ -67,9 +71,9 @@ python -m linea1.data.diccionario > docs/diccionario_variables.md
 config/config.yaml        única fuente de URLs y criterios de cohorte
 src/linea1/config.py      carga la configuración y vuelve absolutas las rutas
 src/linea1/data/          descarga, lectura, revisión (paso 1), diccionario y exploratorio (paso 2)
-src/linea1/features/      (por crear) τ por AR(1), M10, PhenoAge sin PCR, KDM
-src/linea1/models/        (por crear) un módulo por peldaño de la escalera M0-M5
-src/linea1/evaluation/    (por crear) C-index, AUC dependiente del tiempo, calibración, SHAP
+src/linea1/features/      M10 (actividad.py), τ (resiliencia.py), PhenoAge y KDM (edad_biologica.py)
+src/linea1/models/        Cox, RSF y DeepSurv (cox.py, ml.py), escalera M0-M5, análisis principal
+src/linea1/evaluation/    concordancia ponderada, AUC dependiente del tiempo, calibración, Brier
 scripts/                  puntos de entrada numerados en orden de ejecución
 tests/                    pruebas con datos sintéticos
 reports/                  salidas; los .md y .png se versionan, los .csv no

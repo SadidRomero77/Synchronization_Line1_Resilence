@@ -13,6 +13,7 @@ Escribe reports/modelos/evaluacion.md y sus .csv.
 from __future__ import annotations
 
 import argparse
+import sys
 import time
 from pathlib import Path
 
@@ -122,6 +123,7 @@ def hr_tau(d: pd.DataFrame, pesos: str | None) -> dict[str, float]:
 
 
 def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")  # la consola de Windows usa cp1252 y no imprime τ ni Δ
     parser = argparse.ArgumentParser(description="Análisis principal preregistrado.")
     parser.add_argument("--config", default=None)
     parser.add_argument("--rapido", action="store_true", help="Pocas repeticiones (solo para probar el código)")

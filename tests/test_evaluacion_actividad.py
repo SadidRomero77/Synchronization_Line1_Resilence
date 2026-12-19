@@ -92,3 +92,26 @@ def test_resumen_por_persona_hora_y_minuto():
     rm = resumen_por_persona(np.array([1, 1]), minuto, 60, 10, 5)
     assert np.isclose(rm.loc[0, "M10"], 15.0) and np.isclose(rm.loc[0, "TMIMS"], r.loc[0, "TMIMS"])
     assert np.isclose(rm.loc[0, "RA"], 1.0)
+
+
+def test_perfiles_desde_paxmin_xpt(tmp_path):
+    """REQ-FEA-001: lectura de PAXMIN con PAXDAYM y PAXPREDM como texto (como en los XPT reales)."""
+    import pyreadstat
+    from linea1.features.actividad import perfiles_desde_paxmin
+
+    filas = []
+    for dia in (2, 3):
+        for m in range(1440):
+            filas.append({"SEQN": 101.0, "PAXDAYM": str(dia), "PAXSSNMP": float(m * 4800 + (dia - 2) * 1440 * 4800),
+                          "PAXMTSM": 10.0 if 540 <= m < 1140 else 1.0, "PAXQFM": 1.0 if (dia, m) == (2, 600) else 0.0,
+                          "PAXPREDM": "3" if (dia == 3 and m == 700) else "1"})
+    pyreadstat.write_xport(pd.DataFrame(filas), tmp_path / "PAXMIN_G.xpt", table_name="PAXMIN", file_format_version=5)
+    dias = pd.DataFrame({"SEQN": [101, 101], "PAXDAYD": [2, 3], "PAXSSNDP": [0.0, 1440 * 4800.0],
+                         "PAXMSTD": ["00:00:00", "00:00:00"]})
+    p = perfiles_desde_paxmin([tmp_path / "PAXMIN_G.xpt"], dias, tam_bloque=1000)
+    assert p["mims"].shape == (2, 1440)
+    assert p["imputado"].sum() == 2 and p["imputado"][0, 600] and p["imputado"][1, 700]
+    # Minuto imputado = media del mismo minuto en el otro día.
+    assert p["mims"][0, 600] == 10.0 and p["mims"][0, 100] == 1.0
+    r = resumen_por_persona(p["seqn"], p["mims"].astype(float), 60, 10, 5)
+    assert np.isclose(r.loc[0, "M10"], 10.0)
