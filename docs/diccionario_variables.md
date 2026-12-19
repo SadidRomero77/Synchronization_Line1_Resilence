@@ -31,8 +31,9 @@ Demografía (DEMO_G, DEMO_H). Una fila por participante de la encuesta.
 | RIDEXMON | Semestre del examen | categórica |  | 1 = 1 de noviembre a 30 de abril; 2 = 1 de mayo a 31 de octubre | Control de estacionalidad |
 | WTINT2YR | Peso muestral de entrevista, 2 años | continua |  | ≥ 0 | No se usa: la cohorte es del MEC |
 | WTMEC2YR | Peso muestral del examen MEC, 2 años | continua |  | ≥ 0; 0 = No examinado | Peso de 4 años = WTMEC2YR / 2 |
-| SDMVPSU | Unidad primaria de muestreo enmascarada (varianza) | categórica |  | 1 = PSU 1; 2 = PSU 2 | Diseño muestral |
+| SDMVPSU | Unidad primaria de muestreo enmascarada (varianza) | categórica |  | 1 = PSU 1; 2 = PSU 2; 3 = PSU 3 (solo algunos estratos de 2011-2012) | Diseño muestral |
 | SDMVSTRA | Estrato enmascarado (varianza) | continua |  | 90 a 118 | Diseño muestral; 90-103 en 2011-2012 y 104-118 en 2013-2014 |
+| RIDRETH1 | Raza y origen hispano (5 categorías) | categórica |  | 1 = Mexicano-americano; 2 = Otro hispano; 3 = Blanco no hispano; 4 = Negro no hispano; 5 = Otra | Covariable RAZA de la referencia |
 
 ## PAXHD
 
@@ -130,3 +131,27 @@ Mortalidad vinculada, archivo público versión 2019 (ancho fijo, una fila por S
 | HYPERTEN | Hipertensión mencionada entre las causas múltiples de muerte | categórica |  | 0 = No; 1 = Sí |  |
 | PERMTH_INT | Meses de seguimiento desde la entrevista | continua | meses | ≥ 0 |  |
 | PERMTH_EXM | Meses de seguimiento desde el examen MEC | continua | meses | ≥ 0 | Tiempo del modelo (la actigrafía empieza después del MEC) |
+
+## COV
+
+Cuestionarios y examen para las covariables de la referencia (BMX, DIQ, MCQ, SMQ, ALQ, PFQ, HUQ; ciclos G y H). Derivación en src/linea1/data/covariables.py (ADR-0006).
+
+| Variable | Etiqueta | Tipo | Unidad | Dominio | Uso en la Línea 1 |
+|---|---|---|---|---|---|
+| BMXBMI | Índice de masa corporal (BMX) | continua | kg/m2 | 10 a 90 | Covariable IMC; faltante excluye |
+| DIQ010 | Diabetes diagnosticada por un médico (DIQ) | categórica |  | 1 = Sí; 2 = No; 3 = Limítrofe; 7 = Se negó; 9 = No sabe | DIABETES (3 cuenta como no); 7/9 excluye |
+| MCQ160B | Insuficiencia cardíaca congestiva (MCQ) | categórica |  | 1 = Sí; 2 = No | ICC; 7/9 excluye |
+| MCQ160C | Enfermedad coronaria (MCQ) | categórica |  | 1 = Sí; 2 = No | ENF_CORONARIA; 7/9 excluye |
+| MCQ160E | Infarto de miocardio (MCQ) | categórica |  | 1 = Sí; 2 = No | INFARTO; 7/9 excluye |
+| MCQ160F | Accidente cerebrovascular (MCQ) | categórica |  | 1 = Sí; 2 = No | ACV; 7/9 excluye |
+| MCQ220 | Algún cáncer o neoplasia maligna (MCQ) | categórica |  | 1 = Sí; 2 = No | CANCER; 7/9 excluye |
+| SMQ020 | Fumó al menos 100 cigarrillos en la vida (SMQ) | categórica |  | 1 = Sí; 2 = No | TABAQUISMO |
+| SMQ040 | Fuma cigarrillos actualmente (SMQ) | categórica |  | 1 = Todos los días; 2 = Algunos días; 3 = No fuma | TABAQUISMO: actual o exfumador |
+| ALQ101 | Al menos 12 tragos en algún año (ALQ) | categórica |  | 1 = Sí; 2 = No | ALCOHOL |
+| ALQ110 | Al menos 12 tragos en la vida (ALQ) | categórica |  | 1 = Sí; 2 = No | ALCOHOL |
+| ALQ120Q | Frecuencia de consumo en los últimos 12 meses (ALQ) | continua |  | 0 a 365; 777 = Se negó; 999 = No sabe | ALCOHOL |
+| ALQ120U | Unidad de ALQ120Q (ALQ) | categórica |  | 1 = Semana; 2 = Mes; 3 = Año | ALCOHOL |
+| ALQ130 | Tragos promedio por día de consumo (ALQ) | continua |  | 1 a 25; 777 = Se negó; 999 = No sabe | ALCOHOL: moderado ≤ 14 (h) o ≤ 7 (m) por semana |
+| PFQ061B | Dificultad para caminar un cuarto de milla (PFQ) | categórica |  | 1 = Ninguna; 2 = Alguna; 3 = Mucha; 4 = No puede; 5 = No lo hace; 7 = Se negó; 9 = No sabe | PROBLEMA_MOVILIDAD si 2-4; salto del cuestionario = sin problema |
+| PFQ061C | Dificultad para subir 10 escalones (PFQ) | categórica |  | 1 = Ninguna; 2 = Alguna; 3 = Mucha; 4 = No puede; 5 = No lo hace; 7 = Se negó; 9 = No sabe | PROBLEMA_MOVILIDAD si 2-4 |
+| HUQ010 | Salud general autorreportada (HUQ) | categórica |  | 1 = Excelente; 2 = Muy buena; 3 = Buena; 4 = Regular; 5 = Mala; 7 = Se negó; 9 = No sabe | SALUD_GENERAL; 7/9 excluye |

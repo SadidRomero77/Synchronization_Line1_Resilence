@@ -11,7 +11,8 @@ actividad promedio de las 10 horas más activas (M10, C = 0,697 en la referencia
 
 - Datos: NHANES 2011-2012 (G) y 2013-2014 (H), acelerómetro de muñeca en MIMS, y archivo público de
   mortalidad vinculada del NCHS (versión 2019). Cohorte de referencia: 3653 participantes de 50 a 80
-  años, 416 muertes.
+  años, 416 muertes. Referencia: Leroux et al., MSSE 2024 (ADR-0006); cohorte reproducida
+  exactamente con edad 50-79 y accidentes censurados (ADR-0005).
 - Método: escalera de modelos M0 a M5. Modelos base estadísticos y físicos (Cox, AR(1), PhenoAge sin
   PCR, KDM) y modelos de ML (Random Survival Forest, DeepSurv) con SHAP. Un modelo de ML se conserva
   solo si supera al modelo base en C-index, AUC dependiente del tiempo y calibración.
@@ -92,7 +93,8 @@ aidlc/                    proceso, estado del ciclo y auditoría de aprobaciones
 ## Reglas que no se negocian
 
 - Los datos de NHANES y de mortalidad no se versionan (`data/` está en `.gitignore`).
-- No hagas `git commit` ni `git push`: el investigador revisa y hace el commit.
+- No hagas `git commit` ni `git push`: el investigador revisa y hace el commit. Excepción vigente desde
+  el 2026-12-19: ADR-0007 delega en Claude las decisiones y los commits en ramas `lider/...`.
 - Ninguna cifra entra a un reporte si no sale de un script del repositorio.
 - No se abre el resultado de la hipótesis principal (τ frente a M10 y PhenoAge) antes de que el
   preregistro esté aprobado (ver `specs/unidades/U04-preregistro.md`).

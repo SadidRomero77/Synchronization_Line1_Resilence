@@ -23,6 +23,7 @@ demuestra.
 | REQ-DAT-006 | Si pandas devuelve valores de magnitud menor que 1e-70 en columnas numéricas, entonces el sistema deberá convertirlos en 0. | implementado | `lectura.limpiar_ceros_sas` |
 | REQ-DAT-007 | El sistema deberá leer el archivo de mortalidad de ancho fijo con las posiciones del NCHS y crear SEQN desde PUBLICID. | implementado | `tests/test_paso1.py::test_lectura_mortalidad` |
 | REQ-DAT-008 | Si menos del 90 % de los SEQN de DEMO aparecen en el archivo de mortalidad, entonces el sistema deberá detenerse con un error que muestre el cruce. | implementado | `revision.chequeo_union_mortalidad` |
+| REQ-DAT-010 | El sistema deberá descargar y leer los archivos de `fuentes.nhanes_covariables` (BMX, DIQ, MCQ, SMQ, ALQ, PFQ, HUQ). | implementado | `descarga.lista_de_archivos`, `covariables.cargar_covariables` |
 | REQ-DAT-009 | El sistema deberá validar cada archivo contra `src/linea1/data/diccionario.py` y reportar columnas faltantes, columnas no documentadas, códigos no documentados y valores fuera de rango. | implementado | `tests/test_exploratorio.py` |
 
 ## Cohorte (REQ-COH)
@@ -32,7 +33,10 @@ demuestra.
 | REQ-COH-001 | El sistema deberá construir la cohorte en este orden: RIDSTATR = 2, edad en el rango de la configuración, PAXSTS = 1, mínimo de días válidos, ELIGSTAT = 1, MORTSTAT y PERMTH_EXM no faltantes. | implementado | `tests/test_paso1.py::test_cohorte_conocida` |
 | REQ-COH-002 | El sistema deberá reportar el embudo de inclusión con n, muertes y excluidos en cada paso. | implementado | `reports/embudo.csv` |
 | REQ-COH-003 | El sistema deberá calcular n y muertes para las 28 combinaciones de regla de día válido, mínimo de días y días completos, ordenadas por cercanía a la referencia. | implementado | `reports/sensibilidad.csv` |
-| REQ-COH-004 | Cuando el investigador elija la regla de día válido (DA-01), el sistema deberá reproducir n = 3653 y 416 muertes, o documentar la diferencia. | bloqueado (DA-01) | Pendiente |
+| REQ-COH-004 | Cuando el investigador elija la regla de día válido (DA-01), el sistema deberá reproducir n = 3653 y 416 muertes, o documentar la diferencia. | implementado (ADR-0005: 3653 y 416 exactos) | `reports/revision_inicial.md` |
+| REQ-COH-005 | El sistema deberá ofrecer la regla de día válido `uso_1368_con_desconocido`: PAXWWMD + PAXSWMD + PAXUMD ≥ 1368. | implementado | `tests/test_cohorte_referencia.py::test_regla_uso_con_desconocido` |
+| REQ-COH-006 | Cuando `excluir_covariables_faltantes` sea verdadero, el sistema deberá excluir a quien tenga faltante, «no sabe» o «se negó» en las covariables requeridas de la referencia, conservando el alcohol con categoría «faltante». | implementado | `tests/test_cohorte_referencia.py::test_covariables_faltantes` |
+| REQ-COH-007 | El sistema deberá crear `EVENTO` y tratar como censura las muertes con UCOD_LEADING en `causas_censuradas`. | implementado | `tests/test_cohorte_referencia.py::test_censura_accidentes` |
 
 ## Exploratorio (REQ-EXP)
 

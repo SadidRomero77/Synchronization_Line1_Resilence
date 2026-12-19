@@ -86,6 +86,10 @@ def config_temporal(tmp_path: Path) -> Path:
     cfg = yaml.safe_load((RAIZ_REPO / "config" / "config.yaml").read_text(encoding="utf-8"))
     for clave in ("raw", "interim", "processed", "reportes"):
         cfg["rutas"][clave] = str(tmp_path / clave)
+    # Los datos sintéticos de esta prueba se diseñaron con estos criterios (verdad calculada a mano).
+    cfg["cohorte"].update({"edad_max": 80, "regla_dia_valido": "vigilia_600", "min_dias_validos": 4,
+                           "solo_dias_completos": False, "excluir_covariables_faltantes": False,
+                           "causas_censuradas": []})
     (tmp_path / "raw").mkdir()
     ruta = tmp_path / "config.yaml"
     ruta.write_text(yaml.safe_dump(cfg, allow_unicode=True), encoding="utf-8")

@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | construida (pendiente de ejecución con datos reales) |
+| Estado | validada con datos reales (2026-12-19) |
 | Fase AI-DLC | Construction → Operations |
 | Requisitos | REQ-DAT-009, REQ-EXP-001 a REQ-EXP-004 |
 | Depende de | U01 |

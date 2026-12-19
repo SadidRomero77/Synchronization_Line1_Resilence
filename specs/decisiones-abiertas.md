@@ -6,8 +6,6 @@ tabla final con el número de ADR.
 
 | ID | Decisión | Unidad que la necesita | Opciones conocidas | Quién decide |
 |---|---|---|---|---|
-| DA-01 | Regla de día válido y mínimo de días que reproducen n = 3653 y 416 muertes | U01, U03 | `vigilia_600` o `uso_1368`; 1 a 7 días; días completos sí o no (tabla `reports/sensibilidad.csv`) | Investigador, con la tabla de sensibilidad |
-| DA-02 | Publicación de referencia del C = 0,697 de M10 y su especificación (covariables, ventana de M10, resolución) | U03 | Por identificar | Investigador y grupo |
 | DA-03 | Resolución de la serie para τ | U05 | Minuto (PAXMIN) u hora (PAXHR) | Grupo, antes del preregistro |
 | DA-04 | Tratamiento de la serie antes del AR(1): días válidos, no uso, sueño, tendencia circadiana | U05 | Por definir en la spec de U05 | Grupo, antes del preregistro |
 | DA-05 | Biomarcadores de KDM | U06 | Por definir | Responsable de la parte clínica |
@@ -25,4 +23,7 @@ tabla final con el número de ADR.
 | — | Datos fuera del repositorio | ADR-0001 |
 | — | Mortalidad pública versión 2019 | ADR-0002 |
 | — | Repositorio público en GitHub | ADR-0003 |
-| — | Hora de reloj derivada en PAXHR (provisional) | ADR-0004 |
+| — | Hora de reloj derivada en PAXHR (validada con datos reales) | ADR-0004 |
+| DA-01 | Cohorte con los criterios de la referencia (50-79, uso ≥ 1368 con desconocido, ≥ 3 días, covariables completas, accidentes censurados) | ADR-0005 |
+| DA-02 | Referencia: Leroux et al., MSSE 2024; especificación de M10 y del C | ADR-0006 |
+| — | Delegación de decisiones y commits en Claude como líder | ADR-0007 |

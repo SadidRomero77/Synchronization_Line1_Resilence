@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | propuesta (en uso provisional hasta la validación de U02 con datos reales) |
+| Estado | aceptada (validada con datos reales el 2026-12-19) |
 | Fecha | 2026-12-17 |
-| Decide | Pendiente de confirmación del investigador |
+| Decide | Claude como líder, por delegación de Sadid (ADR-0007) |
 | Cierra | — |
 | Unidades afectadas | U02, U03, U05 |
 
@@ -24,6 +24,12 @@ convertido a segundos desde la medianoche (`a_segundos` en `src/linea1/data/expl
 Con datos reales, la figura 4 del exploratorio (perfil horario) debe mostrar el descenso nocturno de
 actividad entre la medianoche y las 6 de la mañana. Si no aparece, la derivación está mal y se revisa
 antes de calcular M10 o τ.
+
+## Validación (2026-12-19)
+
+La figura `reports/exploratorio/figuras/04_perfil_horario.png` muestra el mínimo de actividad entre
+las 2 y las 4 de la mañana (unos 100 MIMS por hora) y la meseta entre las 10 y las 18 (unos 800 en
+vivos y 650 en fallecidos). La derivación es correcta.
 
 ## Consecuencias
 

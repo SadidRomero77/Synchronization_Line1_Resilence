@@ -18,11 +18,14 @@ from pathlib import Path
 import pandas as pd
 
 from linea1.config import cargar_config
+from linea1.data.covariables import REQUERIDAS, cargar_covariables
 from linea1.data.lectura import leer_mortalidad, leer_xpt
 
 CICLOS = {"G": "2011-2012", "H": "2013-2014"}
 COVARIABLES = ["RIAGENDR", "RIDAGEYR", "RIDRETH3", "DMDEDUC2", "INDFMPIR", "WTMEC2YR", "SDMVPSU", "SDMVSTRA"]
-REGLAS_DIA = ("vigilia_600", "uso_1368")
+COLUMNAS_DERIVADAS = ["MUJER", "RAZA", "EDUCACION", "IMC", "DIABETES", "ICC", "ENF_CORONARIA", "INFARTO",
+                      "ACV", "CANCER", "TABAQUISMO", "ALCOHOL", "SALUD_GENERAL", "PROBLEMA_MOVILIDAD"]
+REGLAS_DIA = ("vigilia_600", "uso_1368", "uso_1368_con_desconocido")
 
 
 def cargar_todo(cfg: dict) -> dict[str, pd.DataFrame]:
@@ -45,7 +48,10 @@ def cargar_todo(cfg: dict) -> dict[str, pd.DataFrame]:
             raise FileNotFoundError(f"Falta {ruta_mort}. Ejecute primero scripts/01_descargar_datos.py")
         tablas["MORT"].append(leer_mortalidad(ruta_mort, ciclo))
 
-    return {k: pd.concat(v, ignore_index=True) for k, v in tablas.items()}
+    t = {k: pd.concat(v, ignore_index=True) for k, v in tablas.items()}
+    if cfg["cohorte"].get("excluir_covariables_faltantes", False):
+        t["COV"] = cargar_covariables(cfg, t["DEMO"])
+    return t
 
 
 def marcar_dias_validos(paxday: pd.DataFrame, regla: str, solo_completos: bool) -> pd.Series:
@@ -54,6 +60,11 @@ def marcar_dias_validos(paxday: pd.DataFrame, regla: str, solo_completos: bool) 
         valido = paxday["PAXWWMD"] >= 600
     elif regla == "uso_1368":
         valido = (paxday["PAXWWMD"] + paxday["PAXSWMD"]) >= 1368
+    elif regla == "uso_1368_con_desconocido":
+        # Regla de la referencia (ADR-0005): al menos 95 % de uso estimado, contando como uso los
+        # minutos de estado desconocido. PAXWWMD, PAXSWMD y PAXUMD cuentan solo minutos sin
+        # bandera de calidad, así que los minutos con bandera no suman uso.
+        valido = (paxday["PAXWWMD"] + paxday["PAXSWMD"] + paxday["PAXUMD"]) >= 1368
     else:
         raise ValueError(f"Regla de día válido desconocida: {regla}")
     if solo_completos:
@@ -96,6 +107,13 @@ def construir_cohorte(t: dict[str, pd.DataFrame], coh: dict) -> tuple[pd.DataFra
     d = d[d["PERMTH_EXM"].notna() & d["MORTSTAT"].notna()]
     pasos.append(("Con estado vital y meses de seguimiento desde el MEC", d))
 
+    if coh.get("excluir_covariables_faltantes", False):
+        d = d.merge(t["COV"].drop(columns=["EDAD"]), on="SEQN", how="left")
+        d = d[d["COVARIABLES_COMPLETAS"].fillna(False).astype(bool)]
+        pasos.append(("Con covariables completas (" + ", ".join(REQUERIDAS) + ")", d))
+
+    d = marcar_evento(d, coh.get("causas_censuradas", []))
+
     embudo = pd.DataFrame(
         {
             "paso": [p for p, _ in pasos],
@@ -103,8 +121,26 @@ def construir_cohorte(t: dict[str, pd.DataFrame], coh: dict) -> tuple[pd.DataFra
             "muertes": [int((x["MORTSTAT"] == 1).sum()) if "MORTSTAT" in x else pd.NA for _, x in pasos],
         }
     )
+    causas = set(coh.get("causas_censuradas", []))
+    embudo["eventos"] = [
+        int(((x["MORTSTAT"] == 1) & ~x["UCOD_LEADING"].isin(causas)).sum()) if "MORTSTAT" in x else pd.NA
+        for _, x in pasos
+    ]
     embudo["excluidos"] = (-embudo["n"].diff()).fillna(0).astype(int)
     return d.reset_index(drop=True), embudo
+
+
+def marcar_evento(d: pd.DataFrame, causas_censuradas: list[int]) -> pd.DataFrame:
+    """Agrega EVENTO (1 muerte que cuenta, 0 censura) y TIEMPO_MESES (PERMTH_EXM).
+
+    Las muertes cuya causa básica (UCOD_LEADING) está en `causas_censuradas` se tratan como
+    censura en el mes de la muerte. La referencia censura las muertes accidentales (código 4).
+    """
+    d = d.copy()
+    censurada = d["UCOD_LEADING"].isin(causas_censuradas)
+    d["EVENTO"] = ((d["MORTSTAT"] == 1) & ~censurada).astype(int)
+    d["TIEMPO_MESES"] = d["PERMTH_EXM"].astype(float)
+    return d
 
 
 def tabla_sensibilidad(t: dict[str, pd.DataFrame], coh: dict) -> pd.DataFrame:
@@ -120,6 +156,7 @@ def tabla_sensibilidad(t: dict[str, pd.DataFrame], coh: dict) -> pd.DataFrame:
                 "solo_dias_completos": completos,
                 "n": len(cohorte),
                 "muertes": int((cohorte["MORTSTAT"] == 1).sum()),
+                "eventos": int(cohorte["EVENTO"].sum()),
             }
         )
     return pd.DataFrame(filas)
@@ -128,6 +165,8 @@ def tabla_sensibilidad(t: dict[str, pd.DataFrame], coh: dict) -> pd.DataFrame:
 def inventario(t: dict[str, pd.DataFrame]) -> pd.DataFrame:
     filas = []
     for nombre, df in t.items():
+        if nombre == "COV":  # tabla derivada, no un archivo del CDC
+            continue
         for ciclo, sub in df.groupby("CICLO"):
             filas.append(
                 {
@@ -233,7 +272,7 @@ def main() -> None:
     cohorte, embudo = construir_cohorte(t, coh)
     sens = tabla_sensibilidad(t, coh)
     sens["dif_n_vs_referencia"] = sens["n"] - ref["n"]
-    sens["dif_muertes_vs_referencia"] = sens["muertes"] - ref["muertes"]
+    sens["dif_eventos_vs_referencia"] = sens["eventos"] - ref["muertes"]
     sens = sens.sort_values(by=["dif_n_vs_referencia"], key=lambda s: s.abs()).reset_index(drop=True)
     falt = faltantes(cohorte, t["PAXDAY"])
     seg = resumen_seguimiento(cohorte)
@@ -252,7 +291,9 @@ def main() -> None:
     dir_proc: Path = cfg["rutas"]["processed"]
     dir_proc.mkdir(parents=True, exist_ok=True)
     columnas_cohorte = ["SEQN", "CICLO", "DIAS_VALIDOS", "ELIGSTAT", "MORTSTAT", "UCOD_LEADING",
-                        "PERMTH_INT", "PERMTH_EXM"] + [c for c in COVARIABLES if c in cohorte.columns]
+                        "PERMTH_INT", "PERMTH_EXM", "EVENTO", "TIEMPO_MESES"]
+    columnas_cohorte += [c for c in COVARIABLES if c in cohorte.columns]
+    columnas_cohorte += [c for c in cohorte.columns if c in COLUMNAS_DERIVADAS]
     cohorte[columnas_cohorte].to_parquet(dir_proc / "cohorte_paso1.parquet", index=False)
 
     md = [
@@ -260,10 +301,13 @@ def main() -> None:
         "",
         f"Criterios aplicados: edad {coh['edad_min']}-{coh['edad_max']}, regla de día válido "
         f"`{coh['regla_dia_valido']}`, mínimo {coh['min_dias_validos']} días válidos, "
-        f"solo días completos = {coh['solo_dias_completos']}.",
+        f"solo días completos = {coh['solo_dias_completos']}, excluir covariables faltantes = "
+        f"{coh.get('excluir_covariables_faltantes', False)}. Especificación: Leroux et al., 2024 "
+        "(ADR-0005, ADR-0006).",
         "",
-        f"Resultado: **n = {len(cohorte)}**, **muertes = {int((cohorte['MORTSTAT'] == 1).sum())}** "
-        f"(referencia de la propuesta: n = {ref['n']}, muertes = {ref['muertes']}).",
+        f"Resultado: **n = {len(cohorte)}**, **muertes = {int((cohorte['MORTSTAT'] == 1).sum())}**, "
+        f"**eventos = {int(cohorte['EVENTO'].sum())}** (muertes sin las causas censuradas "
+        f"{coh.get('causas_censuradas', [])}; referencia: n = {ref['n']}, eventos = {ref['muertes']}).",
         "",
         "## Inventario de archivos",
         a_markdown(inv),

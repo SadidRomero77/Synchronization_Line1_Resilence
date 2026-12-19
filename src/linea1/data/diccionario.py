@@ -40,6 +40,8 @@ ARCHIVOS = {
     "PAXHR": "Resumen por hora del acelerómetro (PAXHR_G, PAXHR_H). Hasta 194 filas por participante.",
     "PAXMIN": "Minuto a minuto del acelerómetro (PAXMIN_G, PAXMIN_H). Unas 11.500 filas por participante.",
     "MORT": "Mortalidad vinculada, archivo público versión 2019 (ancho fijo, una fila por SEQN).",
+    "COV": "Cuestionarios y examen para las covariables de la referencia (BMX, DIQ, MCQ, SMQ, ALQ, PFQ, HUQ; "
+           "ciclos G y H). Derivación en src/linea1/data/covariables.py (ADR-0006).",
 }
 
 SEMANA = {1: "Domingo", 2: "Lunes", 3: "Martes", 4: "Miércoles", 5: "Jueves", 6: "Viernes", 7: "Sábado"}
@@ -72,7 +74,7 @@ VARIABLES: list[Variable] = [
     V("DEMO", "WTINT2YR", "Peso muestral de entrevista, 2 años", "continua", minimo=0, uso="No se usa: la cohorte es del MEC"),
     V("DEMO", "WTMEC2YR", "Peso muestral del examen MEC, 2 años", "continua", minimo=0,
       valores_especiales={0: "No examinado"}, uso="Peso de 4 años = WTMEC2YR / 2"),
-    V("DEMO", "SDMVPSU", "Unidad primaria de muestreo enmascarada (varianza)", "categorica", {1: "PSU 1", 2: "PSU 2"},
+    V("DEMO", "SDMVPSU", "Unidad primaria de muestreo enmascarada (varianza)", "categorica", {1: "PSU 1", 2: "PSU 2", 3: "PSU 3 (solo algunos estratos de 2011-2012)"},
       uso="Diseño muestral"),
     V("DEMO", "SDMVSTRA", "Estrato enmascarado (varianza)", "continua", minimo=90, maximo=118,
       uso="Diseño muestral; 90-103 en 2011-2012 y 104-118 en 2013-2014"),
@@ -169,6 +171,38 @@ VARIABLES: list[Variable] = [
     V("MORT", "PERMTH_INT", "Meses de seguimiento desde la entrevista", "continua", minimo=0, unidad="meses"),
     V("MORT", "PERMTH_EXM", "Meses de seguimiento desde el examen MEC", "continua", minimo=0, unidad="meses",
       uso="Tiempo del modelo (la actigrafía empieza después del MEC)"),
+    # ---------------------------------------------------------------- COV (covariables de la referencia)
+    V("DEMO", "RIDRETH1", "Raza y origen hispano (5 categorías)", "categorica",
+      {1: "Mexicano-americano", 2: "Otro hispano", 3: "Blanco no hispano", 4: "Negro no hispano", 5: "Otra"},
+      uso="Covariable RAZA de la referencia"),
+    V("COV", "BMXBMI", "Índice de masa corporal (BMX)", "continua", minimo=10, maximo=90, unidad="kg/m2",
+      uso="Covariable IMC; faltante excluye"),
+    V("COV", "DIQ010", "Diabetes diagnosticada por un médico (DIQ)", "categorica",
+      {1: "Sí", 2: "No", 3: "Limítrofe", 7: "Se negó", 9: "No sabe"}, uso="DIABETES (3 cuenta como no); 7/9 excluye"),
+    V("COV", "MCQ160B", "Insuficiencia cardíaca congestiva (MCQ)", "categorica", {1: "Sí", 2: "No"}, uso="ICC; 7/9 excluye"),
+    V("COV", "MCQ160C", "Enfermedad coronaria (MCQ)", "categorica", {1: "Sí", 2: "No"}, uso="ENF_CORONARIA; 7/9 excluye"),
+    V("COV", "MCQ160E", "Infarto de miocardio (MCQ)", "categorica", {1: "Sí", 2: "No"}, uso="INFARTO; 7/9 excluye"),
+    V("COV", "MCQ160F", "Accidente cerebrovascular (MCQ)", "categorica", {1: "Sí", 2: "No"}, uso="ACV; 7/9 excluye"),
+    V("COV", "MCQ220", "Algún cáncer o neoplasia maligna (MCQ)", "categorica", {1: "Sí", 2: "No"}, uso="CANCER; 7/9 excluye"),
+    V("COV", "SMQ020", "Fumó al menos 100 cigarrillos en la vida (SMQ)", "categorica", {1: "Sí", 2: "No"}, uso="TABAQUISMO"),
+    V("COV", "SMQ040", "Fuma cigarrillos actualmente (SMQ)", "categorica",
+      {1: "Todos los días", 2: "Algunos días", 3: "No fuma"}, uso="TABAQUISMO: actual o exfumador"),
+    V("COV", "ALQ101", "Al menos 12 tragos en algún año (ALQ)", "categorica", {1: "Sí", 2: "No"}, uso="ALCOHOL"),
+    V("COV", "ALQ110", "Al menos 12 tragos en la vida (ALQ)", "categorica", {1: "Sí", 2: "No"}, uso="ALCOHOL"),
+    V("COV", "ALQ120Q", "Frecuencia de consumo en los últimos 12 meses (ALQ)", "continua", minimo=0, maximo=365,
+      valores_especiales={777: "Se negó", 999: "No sabe"}, uso="ALCOHOL"),
+    V("COV", "ALQ120U", "Unidad de ALQ120Q (ALQ)", "categorica", {1: "Semana", 2: "Mes", 3: "Año"}, uso="ALCOHOL"),
+    V("COV", "ALQ130", "Tragos promedio por día de consumo (ALQ)", "continua", minimo=1, maximo=25,
+      valores_especiales={777: "Se negó", 999: "No sabe"}, uso="ALCOHOL: moderado ≤ 14 (h) o ≤ 7 (m) por semana"),
+    V("COV", "PFQ061B", "Dificultad para caminar un cuarto de milla (PFQ)", "categorica",
+      {1: "Ninguna", 2: "Alguna", 3: "Mucha", 4: "No puede", 5: "No lo hace", 7: "Se negó", 9: "No sabe"},
+      uso="PROBLEMA_MOVILIDAD si 2-4; salto del cuestionario = sin problema"),
+    V("COV", "PFQ061C", "Dificultad para subir 10 escalones (PFQ)", "categorica",
+      {1: "Ninguna", 2: "Alguna", 3: "Mucha", 4: "No puede", 5: "No lo hace", 7: "Se negó", 9: "No sabe"},
+      uso="PROBLEMA_MOVILIDAD si 2-4"),
+    V("COV", "HUQ010", "Salud general autorreportada (HUQ)", "categorica",
+      {1: "Excelente", 2: "Muy buena", 3: "Buena", 4: "Regular", 5: "Mala", 7: "Se negó", 9: "No sabe"},
+      uso="SALUD_GENERAL; 7/9 excluye"),
 ]
 
 POR_ARCHIVO: dict[str, list[Variable]] = {}

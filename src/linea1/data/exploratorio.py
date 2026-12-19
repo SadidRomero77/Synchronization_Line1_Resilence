@@ -108,8 +108,24 @@ def chequeo_columnas(t: dict[str, pd.DataFrame]) -> pd.DataFrame:
     return pd.DataFrame(filas)
 
 
+def normalizar_texto(serie: pd.Series) -> pd.Series:
+    """Los XPT reales guardan algunas variables codificadas como texto ("7") y los vacíos como "".
+
+    Convierte "" en faltante y, si todos los valores no vacíos son números, devuelve la serie numérica.
+    """
+    if pd.api.types.is_numeric_dtype(serie):
+        return serie
+    s = serie.astype("string").str.strip().replace("", pd.NA)
+    num = pd.to_numeric(s, errors="coerce")
+    if num.notna().sum() == s.notna().sum():
+        return num
+    return s.astype(object).where(s.notna(), np.nan)
+
+
 def fuera_de_dominio(serie: pd.Series, v: dic.Variable) -> int:
-    s = serie.dropna()
+    s = (serie if v.tipo == "hora" else normalizar_texto(serie)).dropna()
+    if v.tipo == "hora":
+        s = s[s.astype(str).str.strip() != ""]
     if s.empty or v.tipo in ("id", "texto"):
         return 0
     if v.tipo == "hora":
@@ -163,11 +179,13 @@ def frecuencias(t: dict[str, pd.DataFrame]) -> pd.DataFrame:
             if v.tipo != "categorica" or v.nombre not in df:
                 continue
             for ciclo, sub in df.groupby("CICLO"):
-                conteo = sub[v.nombre].value_counts(dropna=False)
+                conteo = normalizar_texto(sub[v.nombre]).value_counts(dropna=False)
                 total = int(conteo.sum())
                 for codigo, n in conteo.items():
-                    if pd.isna(codigo):
+                    if pd.isna(codigo) or (isinstance(codigo, str) and not codigo.strip()):
                         etiqueta, cod = "Faltante", "."
+                    elif isinstance(codigo, str):
+                        etiqueta, cod = "Código no documentado", codigo
                     else:
                         cod = int(codigo) if float(codigo).is_integer() else codigo
                         etiqueta = v.codigos.get(cod, "Código no documentado")
@@ -178,7 +196,7 @@ def frecuencias(t: dict[str, pd.DataFrame]) -> pd.DataFrame:
 
 # ---------------------------------------------------------------- población y métricas
 def poblacion_con_pam(t: dict[str, pd.DataFrame], coh: dict) -> pd.DataFrame:
-    """Examinados de 50-80 años con datos del acelerómetro, antes de exigir días válidos."""
+    """Examinados en el rango de edad de la configuración con datos del acelerómetro, antes de exigir días válidos."""
     demo = t["DEMO"]
     d = demo[(demo["RIDSTATR"] == 2) & demo["RIDAGEYR"].between(coh["edad_min"], coh["edad_max"])]
     con_pam = set(t["PAXHD"].loc[t["PAXHD"]["PAXSTS"] == 1, "SEQN"])
@@ -420,7 +438,7 @@ def figuras(pob: pd.DataFrame, dias: pd.DataFrame, uso: pd.DataFrame, m: pd.Data
     ax.axvline(coh["min_dias_validos"] - 0.5, color=COLOR_TEXTO, linestyle="--", linewidth=1)
     ax.text(coh["min_dias_validos"] - 0.4, conteo.max() * 0.95, f"mínimo = {coh['min_dias_validos']}",
             fontsize=8, color=COLOR_TEXTO)
-    estilo_ejes(ax, "Días válidos por persona (50-80 años con acelerómetro)", "Días válidos", "Personas")
+    estilo_ejes(ax, "Días válidos por persona (edad de la cohorte, con acelerómetro)", "Días válidos", "Personas")
     ax.set_xticks(range(0, 10))
     guardar(fig, dir_fig / "01_dias_validos.png")
     hechas.append(("01_dias_validos.png", "Días válidos por persona antes de aplicar el mínimo de días"))
@@ -525,9 +543,11 @@ def main() -> None:
     t = cargar_todo(cfg)
 
     print("Estructura y dominio de las variables...")
-    columnas = chequeo_columnas(t)
-    perfil = perfil_variables(t)
-    frec = frecuencias(t)
+    # COV es una tabla derivada (covariables.py), no un archivo del CDC: no se valida contra el diccionario.
+    crudos = {k: v for k, v in t.items() if k != "COV"}
+    columnas = chequeo_columnas(crudos)
+    perfil = perfil_variables(crudos)
+    frec = frecuencias(crudos)
 
     print("Cohorte y métricas por persona...")
     cohorte, _ = construir_cohorte(t, coh)
@@ -607,7 +627,7 @@ def main() -> None:
         "",
         "Perfil completo de cada variable en `perfil_variables.csv` y frecuencias en `frecuencias.csv`.",
         "",
-        "## 3. Uso del acelerómetro según el día de registro (50-80 años con PAM)",
+        "## 3. Uso del acelerómetro según el día de registro (rango de edad de la cohorte, con PAM)",
         a_markdown(uso),
         "",
         "## 4. Cohorte por estado vital",

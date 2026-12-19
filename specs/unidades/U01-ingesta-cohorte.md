@@ -2,11 +2,11 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | construida (pendiente de validación con datos reales) |
+| Estado | validada con datos reales (2026-12-19) |
 | Fase AI-DLC | Construction → Operations |
-| Requisitos | REQ-DAT-001 a REQ-DAT-008, REQ-COH-001 a REQ-COH-003 |
+| Requisitos | REQ-DAT-001 a REQ-DAT-010, REQ-COH-001 a REQ-COH-007 |
 | Depende de | — |
-| Decisiones requeridas | DA-01 para cerrar REQ-COH-004 |
+| Decisiones requeridas | DA-01 (cerrada, ADR-0005) |
 | Aprobó | Sadid, 2026-12-17 (subida del paso 1 al repositorio) |
 
 ## Objetivo
@@ -42,10 +42,17 @@ Ver `src/linea1/data/descarga.py`, `lectura.py` y `revision.py`. Reglas de día 
 
 ### Bolt 2: validación con datos reales (Operations, investigador)
 
-- [ ] Ejecutar `01_descargar_datos.py` y `02_revision_inicial.py` en el equipo del investigador
-- [ ] Revisar `reports/revision_inicial.md`: cruce DEMO-mortalidad ≥ 90 %, embudo coherente
-- [ ] Elegir la regla de día válido con `reports/sensibilidad.csv` y cerrar DA-01 con un ADR
-- [ ] Confirmar n y muertes frente a la referencia, o documentar la diferencia
+- [x] Ejecutar `01_descargar_datos.py` y `02_revision_inicial.py` en el equipo del investigador
+- [x] Revisar `reports/revision_inicial.md`: cruce DEMO-mortalidad 100 % en ambos ciclos
+- [x] Cerrar DA-01 con un ADR (ADR-0005)
+- [x] Confirmar n y muertes frente a la referencia: n = 3653 y 416 eventos, exactos
+
+### Bolt 3: criterios de la referencia (hecho, 2026-12-19)
+
+- [x] Regla `uso_1368_con_desconocido` (vigilia + sueño + desconocido ≥ 1368)
+- [x] Covariables de la referencia (`src/linea1/data/covariables.py`) y exclusión por faltantes
+- [x] Muertes accidentales como censura (`EVENTO`, `TIEMPO_MESES`)
+- [x] Pruebas con valores calculados a mano (`tests/test_cohorte_referencia.py`)
 
 ## Criterios de aceptación
 

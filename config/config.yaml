@@ -21,6 +21,24 @@ fuentes:
       PAXHD_H: https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2013/DataFiles/PAXHD_H.xpt
       PAXDAY_H: https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2013/DataFiles/PAXDAY_H.xpt
       PAXHR_H: https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2013/DataFiles/PAXHR_H.xpt
+  # Cuestionarios y examen para las covariables de la referencia (Leroux et al., 2024; ADR-0006).
+  nhanes_covariables:
+    G:
+      BMX_G: https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2011/DataFiles/BMX_G.xpt
+      DIQ_G: https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2011/DataFiles/DIQ_G.xpt
+      MCQ_G: https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2011/DataFiles/MCQ_G.xpt
+      SMQ_G: https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2011/DataFiles/SMQ_G.xpt
+      ALQ_G: https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2011/DataFiles/ALQ_G.xpt
+      PFQ_G: https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2011/DataFiles/PFQ_G.xpt
+      HUQ_G: https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2011/DataFiles/HUQ_G.xpt
+    H:
+      BMX_H: https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2013/DataFiles/BMX_H.xpt
+      DIQ_H: https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2013/DataFiles/DIQ_H.xpt
+      MCQ_H: https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2013/DataFiles/MCQ_H.xpt
+      SMQ_H: https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2013/DataFiles/SMQ_H.xpt
+      ALQ_H: https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2013/DataFiles/ALQ_H.xpt
+      PFQ_H: https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2013/DataFiles/PFQ_H.xpt
+      HUQ_H: https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2013/DataFiles/HUQ_H.xpt
   # Archivos minuto a minuto (7,6 GB y 8,7 GB). Solo se descargan con --minuto.
   nhanes_minuto:
     G:
@@ -31,14 +49,16 @@ fuentes:
     G: https://ftp.cdc.gov/pub/Health_Statistics/NCHS/datalinkage/linked_mortality/NHANES_2011_2012_MORT_2019_PUBLIC.dat
     H: https://ftp.cdc.gov/pub/Health_Statistics/NCHS/datalinkage/linked_mortality/NHANES_2013_2014_MORT_2019_PUBLIC.dat
 
-# Criterios de la cohorte analítica. Los valores por defecto son un supuesto inicial;
-# se ajustan para replicar el pipeline del grupo (objetivo: n = 3653, muertes = 416).
+# Criterios de la cohorte analítica: los de la referencia, Leroux et al., 2024 (ADR-0005, ADR-0006).
+# Con estos valores la cohorte reproduce n = 3653 y 416 eventos.
 cohorte:
   edad_min: 50
-  edad_max: 80            # RIDAGEYR viene truncada en 80 ("80 o más")
-  regla_dia_valido: vigilia_600   # opciones: vigilia_600 | uso_1368
-  min_dias_validos: 4
+  edad_max: 79            # se excluye RIDAGEYR = 80 (edad truncada "80 o más"), como la referencia
+  regla_dia_valido: uso_1368_con_desconocido   # opciones: vigilia_600 | uso_1368 | uso_1368_con_desconocido
+  min_dias_validos: 3
   solo_dias_completos: false      # true exige PAXTMD = 1440 (excluye día 1 y último día)
+  excluir_covariables_faltantes: true   # requiere los archivos de fuentes.nhanes_covariables
+  causas_censuradas: [4]          # UCOD_LEADING 4 (accidentes) cuenta como censura, no como evento
 
 # Referencia de la propuesta, para comparar en el reporte.
 objetivo_referencia:

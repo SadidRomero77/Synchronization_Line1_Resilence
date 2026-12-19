@@ -150,3 +150,15 @@ def test_perfil_minuto(tmp_path):
     assert np.isclose(res["pct_Uso en sueño"], 25.0)
     # El límite de filas corta la lectura por bloques.
     assert perfil_minuto([ruta], max_filas=500, tam_bloque=500).iloc[0]["filas_leidas"] == 500
+
+
+def test_normalizar_texto():
+    """REQ-DAT-009: los códigos guardados como texto en los XPT reales se validan como números."""
+    from linea1.data.exploratorio import normalizar_texto
+    r = normalizar_texto(pd.Series(["7", "1", "", " 2 "], dtype=object))
+    assert r.tolist()[:2] == [7, 1] and pd.isna(r.iloc[2]) and r.iloc[3] == 2
+    mixto = normalizar_texto(pd.Series(["A", "", "3"], dtype=object))
+    assert mixto.iloc[0] == "A" and pd.isna(mixto.iloc[1])
+    v = dic.buscar("PAXHD", "PAXFDAY")
+    from linea1.data.exploratorio import fuera_de_dominio
+    assert fuera_de_dominio(pd.Series(["7", "1", ""], dtype=object), v) == 0
