@@ -15,7 +15,7 @@ Actualizado: 2026-12-19
 |---|---|---|
 | U01 Ingesta y cohorte | validada con datos reales | n = 3653, 416 eventos exactos (ADR-0005) |
 | U02 Exploratorio | validada con datos reales | `reports/exploratorio/exploratorio.md` |
-| U03 Reproducción de M10 | validada (PAXHR: C = 0,696 frente a 0,697) | `reports/modelos/reproduccion_m10_hora.md` |
+| U03 Reproducción de M10 | validada (PAXMIN y PAXHR: C = 0,696 frente a 0,697) | `reports/modelos/reproduccion_m10.md` |
 | U04 Preregistro | ver `docs/preregistro.md` y la etiqueta `preregistro-v1` | ADR-0011 |
 | U05 Resiliencia τ | construida | ADR-0010, `reports/caracteristicas/caracteristicas.md` |
 | U06 Edad biológica | construida | ADR-0009 |
