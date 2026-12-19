@@ -62,28 +62,41 @@ def ajustar(entrenamiento: pd.DataFrame, predictores: list[str], *, tiempo: str 
     return CoxAjustado(m, numericas, categoricas, medias, desvios, list(x.columns))
 
 
-# Conteo de ajustes que necesitaron reintento; el análisis principal los reporta como desviación.
+# Conteo de ajustes en que el Newton-Raphson por defecto no llegó al máximo; el análisis los reporta.
 REINTENTOS = {"paso_corto": 0, "penalizado": 0}
 PENALIZACION_RESCATE = 0.01
+OPCIONES_PASO_CORTO = {"step_size": 0.2, "max_steps": 500}
 
 
 def _ajustar_con_reintento(datos: pd.DataFrame, penalizacion: float, col_pesos: str | None,
                            robusto: bool) -> CoxPHFitter:
-    """Newton-Raphson de lifelines diverge en pocos pliegues. Primero se reintenta con paso más corto
-    (mismo estimador de máxima verosimilitud); si aun así falla, con una penalización ridge mínima."""
-    intentos = [(penalizacion, None, None), (penalizacion, {"step_size": 0.2, "max_steps": 500}, "paso_corto"),
-                (max(penalizacion, PENALIZACION_RESCATE), {"step_size": 0.2, "max_steps": 500}, "penalizado")]
-    for pen, opciones, etiqueta in intentos:
+    """Estimador de máxima verosimilitud (o penalizada) del Cox.
+
+    El Newton-Raphson de lifelines con sus opciones por defecto a veces se detiene sin error en un punto
+    que no es el máximo (visto con datos reales: log-verosimilitud -3040 frente a -2086). Por eso se
+    ajusta con el paso por defecto y con paso corto, y se conserva el de mayor log-verosimilitud. Si
+    ninguno converge, se usa una penalización ridge mínima.
+    """
+    candidatos = []
+    for opciones in (None, OPCIONES_PASO_CORTO):
         try:
-            m = CoxPHFitter(penalizer=pen)
+            m = CoxPHFitter(penalizer=penalizacion)
             m.fit(datos, duration_col="_T", event_col="_E", weights_col=col_pesos, robust=robusto,
                   fit_options=opciones)
-            if etiqueta:
-                REINTENTOS[etiqueta] += 1
-            return m
+            candidatos.append((m.log_likelihood_, opciones is not None, m))
         except ConvergenceError:
             continue
-    raise ConvergenceError("El Cox no converge ni con paso corto ni penalizado")
+    if candidatos:
+        ll_defecto = [ll for ll, corto, _ in candidatos if not corto]
+        mejor = max(candidatos, key=lambda c: c[0])
+        if mejor[1] and (not ll_defecto or mejor[0] > ll_defecto[0] + 1e-6):
+            REINTENTOS["paso_corto"] += 1
+        return mejor[2]
+    m = CoxPHFitter(penalizer=max(penalizacion, PENALIZACION_RESCATE))
+    m.fit(datos, duration_col="_T", event_col="_E", weights_col=col_pesos, robust=robusto,
+          fit_options=OPCIONES_PASO_CORTO)
+    REINTENTOS["penalizado"] += 1
+    return m
 
 
 def predecir_riesgo(ajustado: CoxAjustado, prueba: pd.DataFrame) -> pd.Series:

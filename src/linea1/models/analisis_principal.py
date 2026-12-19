@@ -280,7 +280,8 @@ def main() -> None:
         "",
         "- Pesos de diseño reescalados a media 1 dentro de cada ajuste de Cox (no cambia los coeficientes; "
         "evita desbordes numéricos). Verificado en `tests/test_evaluacion_actividad.py`.",
-        f"- Ajustes de Cox que necesitaron reintento con paso corto (mismo estimador): {cox.REINTENTOS['paso_corto']}; "
+        f"- Ajustes de Cox en que el Newton-Raphson por defecto de lifelines no llegó al máximo y se usó el de paso "
+        f"corto (mayor log-verosimilitud, mismo estimador): {cox.REINTENTOS['paso_corto']}; "
         f"con penalización ridge {cox.PENALIZACION_RESCATE}: {cox.REINTENTOS['penalizado']}.",
         "",
         "Limitaciones: PhenoAge sin PCR; KDM entrenado en la cohorte; se excluye a los de 80 años o más; "

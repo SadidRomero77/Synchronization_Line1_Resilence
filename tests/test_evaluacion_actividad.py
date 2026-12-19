@@ -123,3 +123,24 @@ def test_cox_invariante_a_escala_de_pesos():
     a = ajustar(d, ["X", "G"], pesos="PESO")
     b = ajustar(d.assign(PESO=d["PESO"] * 30000), ["X", "G"], pesos="PESO")
     assert np.allclose(a.modelo.params_, b.modelo.params_, atol=1e-6)
+
+
+def test_cox_conserva_maxima_verosimilitud(monkeypatch):
+    """Si el Newton-Raphson por defecto se detiene en un punto peor, se conserva el de mayor verosimilitud."""
+    from lifelines import CoxPHFitter
+    from linea1.models import cox as modulo
+
+    d = datos_sinteticos(600, 5)
+    referencia = ajustar(d, ["X", "G"], pesos="PESO")
+    fit_original = CoxPHFitter.fit
+
+    def fit_saboteado(self, *a, fit_options=None, **k):
+        if fit_options is None:  # simula la falsa convergencia: se detiene tras un paso
+            return fit_original(self, *a, fit_options={"max_steps": 1}, **k)
+        return fit_original(self, *a, fit_options=fit_options, **k)
+
+    monkeypatch.setattr(CoxPHFitter, "fit", fit_saboteado)
+    antes = modulo.REINTENTOS["paso_corto"]
+    a = ajustar(d, ["X", "G"], pesos="PESO")
+    assert np.allclose(a.modelo.params_, referencia.modelo.params_, atol=1e-4)
+    assert modulo.REINTENTOS["paso_corto"] == antes + 1
