@@ -13,7 +13,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 from lifelines import CoxPHFitter
-from lifelines.exceptions import StatisticalWarning
+from lifelines.exceptions import ConvergenceError, StatisticalWarning
 
 # Con pesos de diseño (no enteros) lifelines advierte que la varianza ingenua está sesgada. Para
 # predecir no importa; cuando se infiere (HR de τ) se usan errores robustos (`robusto=True`).
@@ -54,11 +54,36 @@ def ajustar(entrenamiento: pd.DataFrame, predictores: list[str], *, tiempo: str 
     x = x.loc[:, x.std(ddof=0) > 0]
     datos = x.assign(_T=entrenamiento[tiempo].astype(float), _E=entrenamiento[evento].astype(int))
     if pesos:
-        datos["_W"] = entrenamiento[pesos].astype(float)
-    m = CoxPHFitter(penalizer=penalizacion)
-    m.fit(datos, duration_col="_T", event_col="_E", weights_col="_W" if pesos else None,
-          robust=robusto)
+        # Pesos reescalados a media 1: los coeficientes del Cox ponderado no cambian con la escala, y con
+        # los pesos crudos (hasta ~80 000) Newton-Raphson se desborda en modelos con muchas covariables.
+        w = entrenamiento[pesos].astype(float)
+        datos["_W"] = w / w.mean()
+    m = _ajustar_con_reintento(datos, penalizacion, "_W" if pesos else None, robusto)
     return CoxAjustado(m, numericas, categoricas, medias, desvios, list(x.columns))
+
+
+# Conteo de ajustes que necesitaron reintento; el análisis principal los reporta como desviación.
+REINTENTOS = {"paso_corto": 0, "penalizado": 0}
+PENALIZACION_RESCATE = 0.01
+
+
+def _ajustar_con_reintento(datos: pd.DataFrame, penalizacion: float, col_pesos: str | None,
+                           robusto: bool) -> CoxPHFitter:
+    """Newton-Raphson de lifelines diverge en pocos pliegues. Primero se reintenta con paso más corto
+    (mismo estimador de máxima verosimilitud); si aun así falla, con una penalización ridge mínima."""
+    intentos = [(penalizacion, None, None), (penalizacion, {"step_size": 0.2, "max_steps": 500}, "paso_corto"),
+                (max(penalizacion, PENALIZACION_RESCATE), {"step_size": 0.2, "max_steps": 500}, "penalizado")]
+    for pen, opciones, etiqueta in intentos:
+        try:
+            m = CoxPHFitter(penalizer=pen)
+            m.fit(datos, duration_col="_T", event_col="_E", weights_col=col_pesos, robust=robusto,
+                  fit_options=opciones)
+            if etiqueta:
+                REINTENTOS[etiqueta] += 1
+            return m
+        except ConvergenceError:
+            continue
+    raise ConvergenceError("El Cox no converge ni con paso corto ni penalizado")
 
 
 def predecir_riesgo(ajustado: CoxAjustado, prueba: pd.DataFrame) -> pd.Series:

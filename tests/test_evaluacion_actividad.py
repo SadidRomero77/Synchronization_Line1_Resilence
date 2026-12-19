@@ -115,3 +115,11 @@ def test_perfiles_desde_paxmin_xpt(tmp_path):
     assert p["mims"][0, 600] == 10.0 and p["mims"][0, 100] == 1.0
     r = resumen_por_persona(p["seqn"], p["mims"].astype(float), 60, 10, 5)
     assert np.isclose(r.loc[0, "M10"], 10.0)
+
+
+def test_cox_invariante_a_escala_de_pesos():
+    """Los coeficientes no dependen de la escala de los pesos (se normalizan a media 1)."""
+    d = datos_sinteticos(800, 4)
+    a = ajustar(d, ["X", "G"], pesos="PESO")
+    b = ajustar(d.assign(PESO=d["PESO"] * 30000), ["X", "G"], pesos="PESO")
+    assert np.allclose(a.modelo.params_, b.modelo.params_, atol=1e-6)
