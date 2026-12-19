@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | construida (ADR-0011) |
+| Estado | ejecutada con datos reales (2026-12-19) |
 | Fase AI-DLC | Inception |
 | Requisitos | REQ-MOD-001, REQ-MOD-002 |
 | Depende de | U03, U04 (aprobada), U05, U06 |

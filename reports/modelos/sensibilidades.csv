@@ -1,0 +1,7 @@
+sensibilidad,n,eventos,c_M2,delta_c_M3_M2,p2_5,p97_5
+S1 sin pesos de diseño,3354,367,0.7527,-0.0008,-0.002,-0.0002
+S2 todas las causas (accidentes como evento),3354,374,0.7604,0.0013,-0.0008,0.0024
+S3 landmark 24 meses,3290,306,0.7602,-0.0003,-0.0012,0.0004
+S4 τ con ventana 06:00-22:00,3354,367,0.7604,0.0012,-0.001,0.0037
+S5 M10 en log(1 + MIMS),3354,367,0.7602,-0.0009,-0.0026,0.0002
+S6 con covariables clínicas de la referencia,3354,367,0.7861,0.0001,-0.0017,0.0018

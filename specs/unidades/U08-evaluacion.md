@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | construida (ADR-0011) |
+| Estado | ejecutada con datos reales (2026-12-19) |
 | Fase AI-DLC | Inception |
 | Requisitos | REQ-EVA-001, REQ-EVA-002, REQ-EVA-003, REQ-EVA-004 |
 | Depende de | U07 |

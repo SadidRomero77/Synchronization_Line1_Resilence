@@ -4,7 +4,7 @@ Actualizado: 2026-12-19
 
 | Campo | Valor |
 |---|---|
-| Fase actual | Operations: análisis principal preregistrado |
+| Fase actual | Operations: análisis principal completado; resultados en `docs/resultados.md` |
 | Gobierno | Claude actúa como líder por delegación de Sadid (ADR-0007) |
 | Rama de trabajo | `lider/u01-u03-reproduccion` |
 | Bloqueos | Ninguno. DA-11 (responsables) queda para el grupo y no bloquea |
@@ -19,12 +19,13 @@ Actualizado: 2026-12-19
 | U04 Preregistro | ver `docs/preregistro.md` y la etiqueta `preregistro-v1` | ADR-0011 |
 | U05 Resiliencia τ | construida | ADR-0010, `reports/caracteristicas/caracteristicas.md` |
 | U06 Edad biológica | construida | ADR-0009 |
-| U07 Escalera | construida | `src/linea1/models/escalera.py` |
-| U08 Evaluación | construida | `reports/modelos/evaluacion.md` cuando se ejecute el script 06 |
+| U07 Escalera | ejecutada con datos reales | `reports/modelos/evaluacion.md` |
+| U08 Evaluación | ejecutada: H1 no apoyada; ML no se conserva | `docs/resultados.md` |
 
 ## Cómo retomar
 
-1. Leer `docs/preregistro.md` y `reports/modelos/evaluacion.md`.
-2. Si el script 06 no se ha corrido, correrlo solo después de verificar que la etiqueta
-   `preregistro-v1` existe en GitHub.
-3. Cualquier cambio de análisis posterior al preregistro se documenta como desviación.
+1. Leer `docs/resultados.md`: H1 no apoyada con τ AR(1) por minuto.
+2. Siguiente paso propuesto: decidir con el grupo si se hace una versión 2 exploratoria (τ a escalas
+   más largas o recuperación tras perturbaciones). Cualquier análisis nuevo es exploratorio o necesita
+   un preregistro v2.
+3. Revisar la rama `lider/u01-u03-reproduccion` y fusionarla en `main` por pull request.

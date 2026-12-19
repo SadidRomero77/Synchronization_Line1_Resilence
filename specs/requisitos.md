@@ -65,7 +65,7 @@ demuestra.
 | REQ-MOD-002 | El sistema deberá ajustar toda transformación aprendida (imputación, escalado, hiperparámetros) solo con la partición de entrenamiento de cada pliegue. | implementado | `escalera.preparar_pliegue`, `cox.ajustar`, `ml.ajustar_codificador` |
 | REQ-EVA-001 | El sistema deberá reportar C-index, AUC dependiente del tiempo y calibración para cada modelo, con intervalos de incertidumbre. | implementado | `tests/test_evaluacion_actividad.py::test_concordancia_a_mano`, `tests/test_escalera.py` |
 | REQ-EVA-002 | El sistema deberá marcar un modelo de ML como conservado solo si supera al modelo base en las tres métricas. | implementado | `analisis_principal.main` (regla de la escalera) |
-| REQ-EVA-003 | Cuando un modelo de ML se conserve, el sistema deberá calcular valores SHAP para explicar la ganancia. | pendiente (solo si se conserva un modelo de ML) | Pendiente |
+| REQ-EVA-003 | Cuando un modelo de ML se conserve, el sistema deberá calcular valores SHAP para explicar la ganancia. | no aplica: ningún modelo de ML se conservó (docs/resultados.md) | `analisis_principal.main` |
 | REQ-EVA-004 | El sistema deberá ejecutar los controles negativos definidos en el preregistro. | implementado (ADR-0011) | `analisis_principal.permutacion_tau`, NC2 |
 
 ## No funcionales (REQ-NFR)
