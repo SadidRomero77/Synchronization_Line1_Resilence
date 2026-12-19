@@ -2,12 +2,12 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | borrador |
+| Estado | construida; C con PAXHR reproducido (validación por minuto en curso) |
 | Fase AI-DLC | Inception |
 | Requisitos | REQ-COH-004, REQ-FEA-001, REQ-MOD-001 (solo el modelo de M10), REQ-EVA-001 |
 | Depende de | U01, U02 |
-| Decisiones requeridas | DA-01, DA-02, DA-07, DA-08 |
-| Aprobó | — |
+| Decisiones requeridas | DA-01, DA-02, DA-07, DA-08 (cerradas: ADR-0005, 0006, 0008) |
+| Aprobó | Claude como líder, por delegación de Sadid (ADR-0007), 2026-12-19 |
 
 ## Objetivo
 

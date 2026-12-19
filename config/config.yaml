@@ -98,3 +98,12 @@ resiliencia:
   ventana_fin_min: 1200       # 20:00 (excluido)
   suavizado_min: 61           # ancho de la media móvil del ritmo circadiano de la persona
   min_pares: 1000             # pares de minutos consecutivos observados para estimar φ
+
+# Análisis principal (U07, U08; ADR-0011, preregistro en docs/preregistro.md).
+analisis:
+  repeticiones_cox: 100        # escalera Cox con todas las métricas
+  repeticiones_ml: 10          # RSF y DeepSurv (mismas 10 primeras particiones)
+  repeticiones_sensibilidad: 10
+  bootstrap: 200               # IC 95 % de ΔC(M3 − M2), pliegues agrupados por participante
+  permutaciones: 200           # control negativo 1: τ permutado dentro del ciclo
+  landmark_meses: 24           # sensibilidad: se excluyen los primeros 24 meses

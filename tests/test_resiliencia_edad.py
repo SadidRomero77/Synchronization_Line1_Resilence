@@ -105,3 +105,5 @@ def test_kdm_sigue_la_edad():
     kdm = aplicar_kdm(p, d)
     assert set(p.q.index) == set(BIOMARCADORES_KDM)
     assert kdm.corr(d["EDAD"]) > 0.8 and abs(kdm.mean() - edad.mean()) < 1.0
+    # Sin desviación biológica, s_BA² puede salir ≤ 0: se usa BA_E y el resultado es finito.
+    assert np.isfinite(kdm).all()

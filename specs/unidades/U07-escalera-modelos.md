@@ -2,12 +2,12 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | borrador |
+| Estado | construida (ADR-0011) |
 | Fase AI-DLC | Inception |
 | Requisitos | REQ-MOD-001, REQ-MOD-002 |
 | Depende de | U03, U04 (aprobada), U05, U06 |
-| Decisiones requeridas | DA-06, DA-07, DA-08 |
-| Aprobó | — |
+| Decisiones requeridas | DA-06, DA-07, DA-08 (cerradas) |
+| Aprobó | Claude como líder, por delegación de Sadid (ADR-0007), 2026-12-19 |
 
 ## Objetivo
 

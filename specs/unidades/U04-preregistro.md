@@ -2,12 +2,12 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | borrador |
+| Estado | aprobada (preregistro v1, ADR-0011) |
 | Fase AI-DLC | Inception |
 | Requisitos | REQ-EVA-002, REQ-EVA-004 |
 | Depende de | U03 |
-| Decisiones requeridas | DA-03, DA-04, DA-06, DA-07, DA-09, DA-10, DA-11 |
-| Aprobó | — |
+| Decisiones requeridas | cerradas (ADR-0008 a ADR-0011); DA-11 no bloquea |
+| Aprobó | Claude como líder, por delegación de Sadid (ADR-0007), 2026-12-19 |
 
 ## Objetivo
 

@@ -51,22 +51,22 @@ demuestra.
 
 | ID | Requisito | Estado | Verificación |
 |---|---|---|---|
-| REQ-FEA-001 | El sistema deberá calcular M10 por persona según la especificación de la publicación de referencia. | bloqueado (DA-02) | Pendiente |
-| REQ-FEA-002 | El sistema deberá estimar φ y τ = −Δt / ln φ por persona a partir de la serie definida en DA-03 y DA-04. | bloqueado (DA-03, DA-04) | Pendiente |
-| REQ-FEA-003 | Si φ ≤ 0 o φ ≥ 1, o la serie no tiene datos suficientes, entonces el sistema deberá marcar τ como no estimable con el motivo, sin imputarlo en silencio. | pendiente | Pendiente |
-| REQ-FEA-004 | El sistema deberá calcular PhenoAge sin PCR por persona con los biomarcadores disponibles en NHANES 2011-2014. | pendiente | Pendiente |
-| REQ-FEA-005 | El sistema deberá calcular la edad biológica KDM con los biomarcadores que se definan en DA-05. | bloqueado (DA-05) | Pendiente |
+| REQ-FEA-001 | El sistema deberá calcular M10 por persona según la especificación de la publicación de referencia. | implementado | `tests/test_evaluacion_actividad.py::test_ventanas_extremas_circular` |
+| REQ-FEA-002 | El sistema deberá estimar φ y τ = −Δt / ln φ por persona a partir de la serie definida en DA-03 y DA-04. | implementado (ADR-0010) | `tests/test_resiliencia_edad.py::test_tau_recupera_ar1_con_ritmo` |
+| REQ-FEA-003 | Si φ ≤ 0 o φ ≥ 1, o la serie no tiene datos suficientes, entonces el sistema deberá marcar τ como no estimable con el motivo, sin imputarlo en silencio. | implementado | `tests/test_resiliencia_edad.py::test_tau_no_estimable` |
+| REQ-FEA-004 | El sistema deberá calcular PhenoAge sin PCR por persona con los biomarcadores disponibles en NHANES 2011-2014. | implementado (ADR-0009) | `tests/test_resiliencia_edad.py::test_phenoage_lineal_en_xb` |
+| REQ-FEA-005 | El sistema deberá calcular la edad biológica KDM con los biomarcadores que se definan en DA-05. | implementado (ADR-0009) | `tests/test_resiliencia_edad.py::test_kdm_sigue_la_edad` |
 
 ## Modelos y evaluación (REQ-MOD, REQ-EVA)
 
 | ID | Requisito | Estado | Verificación |
 |---|---|---|---|
-| REQ-MOD-001 | El sistema deberá ajustar los modelos de la escalera M0 a M5 con la misma cohorte, el mismo desenlace y el mismo esquema de validación. | bloqueado (DA-07) | Pendiente |
-| REQ-MOD-002 | El sistema deberá ajustar toda transformación aprendida (imputación, escalado, hiperparámetros) solo con la partición de entrenamiento de cada pliegue. | pendiente | Pendiente |
-| REQ-EVA-001 | El sistema deberá reportar C-index, AUC dependiente del tiempo y calibración para cada modelo, con intervalos de incertidumbre. | pendiente | Pendiente |
-| REQ-EVA-002 | El sistema deberá marcar un modelo de ML como conservado solo si supera al modelo base en las tres métricas. | pendiente | Pendiente |
-| REQ-EVA-003 | Cuando un modelo de ML se conserve, el sistema deberá calcular valores SHAP para explicar la ganancia. | pendiente | Pendiente |
-| REQ-EVA-004 | El sistema deberá ejecutar los controles negativos definidos en el preregistro. | bloqueado (DA-09) | Pendiente |
+| REQ-MOD-001 | El sistema deberá ajustar los modelos de la escalera M0 a M5 con la misma cohorte, el mismo desenlace y el mismo esquema de validación. | implementado (ADR-0011) | `tests/test_escalera.py::test_escalera_detecta_tau_verdadero` |
+| REQ-MOD-002 | El sistema deberá ajustar toda transformación aprendida (imputación, escalado, hiperparámetros) solo con la partición de entrenamiento de cada pliegue. | implementado | `escalera.preparar_pliegue`, `cox.ajustar`, `ml.ajustar_codificador` |
+| REQ-EVA-001 | El sistema deberá reportar C-index, AUC dependiente del tiempo y calibración para cada modelo, con intervalos de incertidumbre. | implementado | `tests/test_evaluacion_actividad.py::test_concordancia_a_mano`, `tests/test_escalera.py` |
+| REQ-EVA-002 | El sistema deberá marcar un modelo de ML como conservado solo si supera al modelo base en las tres métricas. | implementado | `analisis_principal.main` (regla de la escalera) |
+| REQ-EVA-003 | Cuando un modelo de ML se conserve, el sistema deberá calcular valores SHAP para explicar la ganancia. | pendiente (solo si se conserva un modelo de ML) | Pendiente |
+| REQ-EVA-004 | El sistema deberá ejecutar los controles negativos definidos en el preregistro. | implementado (ADR-0011) | `analisis_principal.permutacion_tau`, NC2 |
 
 ## No funcionales (REQ-NFR)
 
@@ -74,5 +74,5 @@ demuestra.
 |---|---|---|---|
 | REQ-NFR-001 | El sistema deberá correr en Python 3.11 o superior con las dependencias de `pyproject.toml`. | implementado | Instalación limpia |
 | REQ-NFR-002 | El sistema deberá procesar PAXMIN sin cargar el archivo completo en memoria. | implementado | `exploratorio.perfil_minuto` |
-| REQ-NFR-003 | El sistema deberá fijar semillas de aleatoriedad desde la configuración. | pendiente | Pendiente |
+| REQ-NFR-003 | El sistema deberá fijar semillas de aleatoriedad desde la configuración. | implementado | `config.yaml` (`validacion.semilla`) |
 | REQ-NFR-004 | El sistema no deberá versionar datos de NHANES ni de mortalidad. | implementado | `.gitignore` |

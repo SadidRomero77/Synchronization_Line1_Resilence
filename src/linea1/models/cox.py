@@ -7,11 +7,17 @@ desviación del entrenamiento, lo que no cambia el riesgo relativo pero estabili
 
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
 from lifelines import CoxPHFitter
+from lifelines.exceptions import StatisticalWarning
+
+# Con pesos de diseño (no enteros) lifelines advierte que la varianza ingenua está sesgada. Para
+# predecir no importa; cuando se infiere (HR de τ) se usan errores robustos (`robusto=True`).
+warnings.filterwarnings("ignore", category=StatisticalWarning)
 
 
 @dataclass
@@ -36,7 +42,9 @@ def _diseno(df: pd.DataFrame, numericas: list[str], categoricas: dict[str, list]
 
 
 def ajustar(entrenamiento: pd.DataFrame, predictores: list[str], *, tiempo: str = "TIEMPO_MESES",
-            evento: str = "EVENTO", pesos: str | None = None, penalizacion: float = 0.0) -> CoxAjustado:
+            evento: str = "EVENTO", pesos: str | None = None, penalizacion: float = 0.0,
+            robusto: bool = False) -> CoxAjustado:
+    """Ajusta el Cox. `robusto` calcula errores estándar sándwich (solo hacen falta para inferencia)."""
     numericas = [c for c in predictores if pd.api.types.is_numeric_dtype(entrenamiento[c])]
     categoricas = {c: sorted(entrenamiento[c].dropna().unique().tolist(), key=str)
                    for c in predictores if c not in numericas}
@@ -49,7 +57,7 @@ def ajustar(entrenamiento: pd.DataFrame, predictores: list[str], *, tiempo: str 
         datos["_W"] = entrenamiento[pesos].astype(float)
     m = CoxPHFitter(penalizer=penalizacion)
     m.fit(datos, duration_col="_T", event_col="_E", weights_col="_W" if pesos else None,
-          robust=bool(pesos))
+          robust=robusto)
     return CoxAjustado(m, numericas, categoricas, medias, desvios, list(x.columns))
 
 

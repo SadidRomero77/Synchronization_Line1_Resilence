@@ -5,8 +5,8 @@ por minuto; ajusta un Cox univariado ponderado por cada predictor y estima su C 
 cruzada repetida (ADR-0008). Escribe:
   data/processed/perfiles_minuto.npz        perfiles por minuto de los días válidos (no se versiona)
   data/processed/caracteristicas.parquet    M10, L5, RA, TMIMS por persona (no se versiona)
-  reports/modelos/reproduccion_m10.md       C de cada predictor frente a la referencia
-  reports/modelos/reproduccion_m10.csv
+  reports/modelos/reproduccion_m10.md       C de cada predictor frente a la referencia (--minuto)
+  reports/modelos/reproduccion_m10_hora.md  lo mismo con PAXHR (sin --minuto)
 """
 
 from __future__ import annotations
@@ -127,7 +127,8 @@ def main() -> None:
 
     dir_rep: Path = cfg["rutas"]["reportes"] / "modelos"
     dir_rep.mkdir(parents=True, exist_ok=True)
-    tabla.to_csv(dir_rep / "reproduccion_m10.csv", index=False)
+    sufijo = "" if args.minuto else "_hora"
+    tabla.to_csv(dir_rep / f"reproduccion_m10{sufijo}.csv", index=False)
 
     principal = "M10" if args.minuto else "M10_HORA"
     fila = tabla[tabla["predictor"] == principal].iloc[0]
@@ -167,7 +168,7 @@ def main() -> None:
         "del mismo minuto en los otros días válidos de la persona (ADR-0006). Se excluye a los de 80 años o más. "
         "Mortalidad pública con seguimiento hasta 2019.",
     ]
-    (dir_rep / "reproduccion_m10.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    (dir_rep / f"reproduccion_m10{sufijo}.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     print("\n".join(md[13:20]))
 
 

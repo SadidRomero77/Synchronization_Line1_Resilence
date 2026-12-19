@@ -17,3 +17,5 @@ las correcciones se escriben como una línea nueva que cita la anterior.
 | 2026-12-19 | DA-01 cerrada: cohorte de la referencia reproducida exactamente, n = 3653 y 416 eventos | Claude (delegación ADR-0007) | ADR-0005, `reports/revision_inicial.md` |
 | 2026-12-19 | U01 validada con datos reales (G4) | Claude (delegación ADR-0007) | `reports/revision_inicial.md`, 14 pruebas pasan |
 | 2026-12-19 | U02 validada con datos reales (G4); corregidos falsos positivos de dominio (códigos guardados como texto, SDMVPSU = 3); ADR-0004 aceptada | Claude (delegación ADR-0007) | `reports/exploratorio/exploratorio.md`, figura 4 |
+| 2026-12-19 | Primer hito (C3.6): C de M10 con PAXHR = 0,696 (0,688-0,702) frente a 0,697; 11 predictores a ≤ 0,008 de la tabla 2 de la referencia | Claude (delegación ADR-0007) | `reports/modelos/reproduccion_m10_hora.md` |
+| 2026-12-19 | Cerradas DA-03 a DA-10 (ADR-0008 a ADR-0011); U03-U08 construidas con pruebas sintéticas (32 pruebas) | Claude (delegación ADR-0007) | `docs/decisiones/`, `tests/` |

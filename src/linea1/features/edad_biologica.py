@@ -29,7 +29,8 @@ edad. Con m biomarcadores:
     KDM     = (Σ (x_j − q_j)·k_j / s_j² + edad / s_BA²)  /  (Σ (k_j / s_j)² + 1 / s_BA²)
 
 Los parámetros se estiman con la partición de entrenamiento (`ajustar_kdm`) y se aplican a la de prueba
-(`aplicar_kdm`), sin usar el desenlace (constitución C3.4).
+(`aplicar_kdm`), sin usar el desenlace (constitución C3.4). Si s_BA² estimado es ≤ 0 se toma el
+límite s_BA² → ∞ (KDM = BA_E).
 """
 
 from __future__ import annotations
@@ -124,9 +125,9 @@ def ajustar_kdm(entrenamiento: pd.DataFrame) -> ParametrosKDM:
     m = len(BIOMARCADORES_KDM)
     s_ba2 = float(np.var(ba_e.to_numpy() - edad)
                   - ((1 - r_char**2) / r_char**2) * (edad.max() - edad.min()) ** 2 / (12 * m))
-    if s_ba2 <= 0:
-        raise ValueError(f"s_BA² no positivo ({s_ba2:.3f}); revise los biomarcadores de KDM")
-    return ParametrosKDM(q, k, s, s_ba2)
+    # Si s_BA² ≤ 0 (biomarcadores sin variación biológica más allá de la edad), se usa el límite
+    # s_BA² → ∞: la edad cronológica no entra y KDM = BA_E. Con datos reales s_BA² ≈ 200 (ADR-0009).
+    return ParametrosKDM(q, k, s, s_ba2 if s_ba2 > 0 else float("inf"))
 
 
 def aplicar_kdm(p: ParametrosKDM, datos: pd.DataFrame) -> pd.Series:
